@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Signature : fichier de cles et mots de passe fournis par les secrets GitHub (jamais dans le depot)
+def ksFile = System.getenv("FOCUSER_KEYSTORE")
+
+android {
+    namespace 'com.astrolivier.focuser'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.astrolivier.focuser'
+        minSdk 26
+        targetSdk 35
+        versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+        versionName System.getenv("VERSION_NAME") ?: "1.0"
+    }
+
+    signingConfigs {
+        release {
+            if (ksFile) {
+                storeFile file(ksFile)
+                storePassword System.getenv("FOCUSER_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("FOCUSER_KEY_ALIAS")
+                keyPassword System.getenv("FOCUSER_KEY_PASSWORD") ?: System.getenv("FOCUSER_KEYSTORE_PASSWORD")
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile) signingConfig signingConfigs.release
+        }
+    }
+
+    // la page web du site (docs/) est embarquee telle quelle dans l'APK
+    sourceSets {
+        main.assets.srcDirs = ['build/generated/webassets']
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+tasks.register('copyWeb', Copy) {
+    from('../../docs') { include 'index.html', 'icon.svg' }
+    into 'build/generated/webassets/web'
+}
+preBuild.dependsOn copyWeb

@@ -1,0 +1,10 @@
+# jamais de cle de signature dans le depot
+*.jks
+*.keystore
+*.p12
+local.properties
+.gradle/
+build/
+android/app/build/
+.idea/
+*.iml

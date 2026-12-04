@@ -1,0 +1,76 @@
+name: APK Android signé
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'docs/index.html', 'docs/icon.svg', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Clé de signature (secrets du dépôt)
+        env:
+          KS_B64: ${{ secrets.FOCUSER_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::Secret FOCUSER_KEYSTORE_B64 absent : voir SIGNATURE.md. Aucun APK non signé n'est publié."
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/focuser.jks"
+          echo "FOCUSER_KEYSTORE=$RUNNER_TEMP/focuser.jks" >> "$GITHUB_ENV"
+
+      - name: Construction
+        working-directory: android
+        env:
+          FOCUSER_KEYSTORE_PASSWORD: ${{ secrets.FOCUSER_KEYSTORE_PASSWORD }}
+          FOCUSER_KEY_ALIAS: ${{ secrets.FOCUSER_KEY_ALIAS }}
+          FOCUSER_KEY_PASSWORD: ${{ secrets.FOCUSER_KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: gradle --no-daemon assembleRelease
+
+      - name: Vérification de la signature
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs "$APK" | tee sig.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" sig.txt
+          cp "$APK" AstrOlivier-Focuser.apk
+          sha256sum AstrOlivier-Focuser.apk > AstrOlivier-Focuser.apk.sha256
+          {
+            echo "### APK signé"
+            echo '```'
+            grep -E "Signer #1 certificate (DN|SHA-256)" sig.txt
+            cat AstrOlivier-Focuser.apk.sha256
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publication (release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: AstrOlivier Focuser 1.0.${{ github.run_number }}
+          make_latest: true
+          body: |
+            Appli Android de pilotage Bluetooth du focuser AstrOlivier.
+            Installer **AstrOlivier-Focuser.apk** sur le téléphone (Android 8 ou plus).
+            Empreinte du certificat de signature : voir SIGNATURE.md.
+          files: |
+            AstrOlivier-Focuser.apk
+            AstrOlivier-Focuser.apk.sha256

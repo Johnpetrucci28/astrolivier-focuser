@@ -1,0 +1,15 @@
+{
+  "name": "AstrOlivier Focuser",
+  "short_name": "Focuser",
+  "description": "Pilotage Bluetooth du focuser AstrOlivier",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
