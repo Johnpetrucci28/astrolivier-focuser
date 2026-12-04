@@ -69,7 +69,7 @@ Usage personnel uniquement, ne pas revendre ni rediffuser sans les sources.
 - Astuce : dans l'appli, appui long sur M1..M7 pour en faire des boutons (ex : -100, +100, STOP, ?).
 - USB : port COM du CH340 a 115200 bauds, protocole :xx# et commandes texte (terminal serie).
   ATTENTION : le pilote ASCOM myFP2ESP32 actuel (304) ne gere plus le port serie (TCP/IP seulement) :
-  pour N.I.N.A. en Bluetooth il faut une passerelle USB cote PC (voir doc/ASCOM_NINA.md).
+  pour N.I.N.A. par USB, lancer passerelle_alpaca\passerelle_alpaca.bat (focuser Alpaca, rien a installer).
   L'ouverture du port redemarre l'ESP32 (auto-reset du CH340) : attendre ~2 s avant la 1re commande.
 
 === 3. VARIANTE "WIFI DE LA MAISON" (facultatif) ===

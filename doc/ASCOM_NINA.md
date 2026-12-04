@@ -1,7 +1,8 @@
 # ASCOM, N.I.N.A. et autres logiciels
 
-Le firmware parle le protocole des contrôleurs **myFP2ESP32** (commandes `:xx#`), en TCP/IP (port 2020, versions Wi-Fi)
-et sur l'USB (115200 bauds, toutes les versions).
+Deux façons de brancher N.I.N.A. :
+- **USB + passerelle Alpaca** du dépôt : toutes versions du firmware, rien à installer — **conseillé** ;
+- **Wi-Fi + pilote ASCOM myFP2ESP32** des auteurs : versions point d'accès / Wi-Fi de la maison seulement.
 
 ## Pilote ASCOM myFP2ESP32 (versions Wi-Fi du firmware)
 
@@ -19,13 +20,15 @@ Le pilote des auteurs **ne fonctionne qu'en TCP/IP** : le support du port série
 **N.I.N.A.** : *Équipement › Focuser* → pilote ASCOM **myFP2ESP32** → *Propriétés* (adresse, port) → *Connecter*.
 Course maximale : 80000 pas.
 
-## Version Bluetooth du firmware (Wi-Fi coupé) et USB
+## Par l'USB, avec toutes les versions du firmware (y compris Bluetooth) : passerelle Alpaca
 
-Le pilote ASCOM ci-dessus ne peut pas joindre le focuser (pas de réseau, et il n'a plus de liaison série).
-L'USB accepte bien les commandes `:xx#` et les commandes texte, mais il faut un pilote côté PC qui passe par
-le port série : **solution en cours** (passerelle Alpaca USB, que N.I.N.A. détecte sans pilote à installer).
+Le pilote ASCOM ci-dessus n'ayant plus de liaison série, le dépôt fournit une **passerelle Alpaca USB** :
+[`passerelle_alpaca/`](../passerelle_alpaca). Double-clic sur `passerelle_alpaca.bat`, fenêtre laissée ouverte,
+puis dans **N.I.N.A.** : *Équipement › Focuser* → **AstrOlivier Focuser (USB)** (section Alpaca) → *Connecter*.
+Rien à installer (ni ASCOM ni pilote). Le téléphone peut rester connecté en Bluetooth en même temps.
+Logiciels ASCOM classiques : ASCOM Platform 7 propose l'appareil Alpaca dans son *Chooser*.
 
-En attendant, pour N.I.N.A. : flasher la version **point d'accès** (ou Wi-Fi de la maison) et utiliser le pilote ASCOM en TCP/IP.
+C'est la solution conseillée avec le firmware **Bluetooth** (Wi-Fi coupé, le 7805 chauffe moins).
 
 ## Autres
 

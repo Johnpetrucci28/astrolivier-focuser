@@ -1,7 +1,7 @@
 # AstrOlivier Focuser
 
 Focuser motorisé pour télescope, fait maison : **ESP32 + A4988 + moteur pas à pas**, écran OLED, joystick,
-sonde de température. Piloté par le **téléphone en Bluetooth** (ou en Wi-Fi) et par **N.I.N.A. / ASCOM** (en Wi-Fi ; passerelle USB en cours, voir [doc/ASCOM_NINA.md](doc/ASCOM_NINA.md)).
+sonde de température. Piloté par le **téléphone en Bluetooth** (ou en Wi-Fi) et par **N.I.N.A. / ASCOM en USB** (passerelle Alpaca fournie, rien à installer) ou en Wi-Fi.
 
 Tout le projet est ici, pour repartir de zéro : carte (schéma, Gerber, fraisage, laser), câblage,
 firmware (sources, binaires, construction), appli Android, page web et documentation.
@@ -19,7 +19,7 @@ firmware (sources, binaires, construction), appli Android, page web et documenta
 | 4 | Régler le courant de l'A4988 **avant** de brancher le moteur | [doc/CABLAGE.md#a4988](doc/CABLAGE.md#a4988) |
 | 5 | Flasher le firmware (image prête à l'emploi) | [firmware/](firmware/README.md) |
 | 6 | Installer l'appli sur le téléphone, se connecter en Bluetooth | ci-dessous |
-| 7 | Connecter N.I.N.A. / ASCOM | [doc/ASCOM_NINA.md](doc/ASCOM_NINA.md) |
+| 7 | Lancer la passerelle Alpaca USB, connecter N.I.N.A. | [passerelle_alpaca/](passerelle_alpaca/README.md), [doc/ASCOM_NINA.md](doc/ASCOM_NINA.md) |
 
 ### Flasher (étape 5), le plus simple
 
@@ -29,7 +29,7 @@ Sous Windows on peut aussi lancer `firmware\binaires\flasher.bat`.
 
 | Image | Pour qui |
 |---|---|
-| `…_BLUETOOTH_COMPLET_0x0.bin` | **conseillée** : Wi-Fi coupé (le 7805 chauffe moins), téléphone en Bluetooth, commandes par USB |
+| `…_BLUETOOTH_COMPLET_0x0.bin` | **conseillée** : Wi-Fi coupé (le 7805 chauffe moins), téléphone en Bluetooth, N.I.N.A. par USB (passerelle Alpaca) |
 | `…_ACCESSPOINT_COMPLET_0x0.bin` | le focuser crée son réseau Wi-Fi `AstrOlivier-Focuser` (mot de passe `astrolivier`), page web `http://192.168.4.1`, pilote ASCOM en TCP/IP |
 | `binaires/wifi_maison/` | le focuser rejoint le Wi-Fi de la maison (à configurer, voir [firmware/LISEZMOI_FIRMWARE.txt](firmware/LISEZMOI_FIRMWARE.txt)) |
 
@@ -69,6 +69,7 @@ firmware/
   construire.ps1     reconstruit les 3 firmwares depuis les sources
 docs/                page web Bluetooth (GitHub Pages) — aussi embarquée dans l'appli
 android/             appli Android (WebView + Bluetooth natif)
+passerelle_alpaca/   passerelle USB → ASCOM Alpaca pour N.I.N.A. (Windows, rien à installer)
 outils/              création de la clé de signature de l'APK
 ```
 
