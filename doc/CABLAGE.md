@@ -60,6 +60,6 @@ Moteur : une bobine sur 1A/1B, l'autre sur 2A/2B. Si le moteur tourne à l'enver
 
 ## Liaisons avec le PC et le téléphone
 
-- **USB** (CH340 de l'ESP32) : ASCOM / NINA, 115200 bauds — voir [ASCOM_NINA.md](ASCOM_NINA.md).
+- **USB** (CH340 de l'ESP32) : commandes `:xx#` et texte, 115200 bauds — voir [ASCOM_NINA.md](ASCOM_NINA.md).
 - **Bluetooth LE** (version Bluetooth) : appli Android ou page web — voir le [README](../README.md).
 - **Wi-Fi** (versions point d'accès / Wi-Fi de la maison) : page web et TCP/IP port 2020.
