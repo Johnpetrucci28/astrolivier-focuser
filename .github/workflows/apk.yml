@@ -29,9 +29,10 @@ jobs:
           KS_B64: ${{ secrets.FOCUSER_KEYSTORE_B64 }}
         run: |
           if [ -z "$KS_B64" ]; then
-            echo "::error::Secret FOCUSER_KEYSTORE_B64 absent : voir SIGNATURE.md. Aucun APK non signé n'est publié."
-            exit 1
+            echo "::warning::Secret FOCUSER_KEYSTORE_B64 absent (voir SIGNATURE.md) : compilation de contrôle seulement, rien n'est publié."
+            exit 0
           fi
+          echo "SIGNED=1" >> "$GITHUB_ENV"
           echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/focuser.jks"
           echo "FOCUSER_KEYSTORE=$RUNNER_TEMP/focuser.jks" >> "$GITHUB_ENV"
 
@@ -46,6 +47,7 @@ jobs:
         run: gradle --no-daemon assembleRelease
 
       - name: Vérification de la signature
+        if: env.SIGNED == '1'
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -62,6 +64,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publication (release)
+        if: env.SIGNED == '1'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
