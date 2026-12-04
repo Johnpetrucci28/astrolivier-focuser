@@ -58,7 +58,7 @@ jobs:
           {
             echo "### APK signé"
             echo '```'
-            grep -E "Signer #1 certificate (DN|SHA-256)" sig.txt
+            grep -E "Signer: certificate (DN|SHA-256)" sig.txt || true
             cat AstrOlivier-Focuser.apk.sha256
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
