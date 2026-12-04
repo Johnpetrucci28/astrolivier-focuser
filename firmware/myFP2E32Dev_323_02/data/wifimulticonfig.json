@@ -1,0 +1,14 @@
+{
+    "ap_sta": true,
+    "ap_sta_psk": "My AP Password",
+    "APs": [
+        {
+            "ssid": "Firefox",
+            "psk": "AllYeWhoEnter"
+        },
+        {
+            "ssid": "bobshome",
+            "psk": "SmOkiNg!"
+        }
+    ]
+}

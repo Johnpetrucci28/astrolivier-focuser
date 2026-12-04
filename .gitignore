@@ -8,3 +8,10 @@ build/
 android/app/build/
 .idea/
 *.iml
+
+# chaine de compilation et constructions locales du firmware
+firmware/.toolchain/
+firmware/.build/
+firmware/binaires/wifi_maison/AstrOlivier_Focuser_WIFI_COMPLET_0x0.bin
+firmware/binaires/wifi_maison/bins/littlefs.bin
+__pycache__/

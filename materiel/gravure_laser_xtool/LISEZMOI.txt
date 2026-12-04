@@ -1,0 +1,41 @@
+﻿ASTROLIVIER FOCUSER - xTool F2 ULTRA MOPA (1064 nm)      Carte finie : 94,00 x 60,00 mm
+
+TOUS LES FICHIERS CUIVRE / TROUS SONT DEJA EN MIROIR : NE PAS RE-INVERSER. "COTE CUIVRE" doit se lire a l'endroit.
+Plaque simple face, environ 110 x 75 mm mini, cuivre vers le haut, degraissee.
+
+1. ECHELLE  (00_MIRE_ECHELLE)
+   Dans xTool, tout selectionner : 60 x 40 mm. Graver sur carton, mesurer : 50,0 mm / 30,0 mm / 25,4 mm (+/- 0,1).
+   Fichiers carte : W = 94, H = 60. Si autre valeur : verrouiller le ratio, taper W = 94.
+
+2. EPROUVETTE  (01_EPROUVETTE, 24 x 16 mm) sur une chute du MEME PCB
+   noir = cuivre, rouge = trous. Critere : multimetre sans continuite entre pistes, FR4 a peine bruni.
+
+3. CUIVRE : source MOPA IR, autofocus. Points de depart publies (a ajuster sur l'eprouvette) :
+     Aalto Fablab  : 200 ns, 48 kHz, 1000 dpi, 2 passes, bidirectionnel, dot duration 50 us, puissance 90 %
+     Fab Academy   : 200 ns, 65 kHz,  500 dpi, 3 passes, bidirectionnel, dot duration 100 us
+       nettoyage   : puissance 50 %, vitesse 10000, 4 passes sur toute la surface
+   Cette methode travaille en BITMAP : 1ter_...1016dpi.png (verifier 94 x 60 mm).
+   Alternative vectorielle : 1_CUIVRE_MIROIR_a-graver.svg en remplissage.
+   Cuivre restant -> une passe de plus. FR4 noirci -> moins de puissance ou plus vite.
+
+4. TROUS, sans bouger la plaque
+   5_TROUS_0.5mm_MIROIR.svg : 87 disques pleins de 0,5 mm (83 pastilles + 4 fixations), une seule couleur.
+   Cadre bleu 94 x 60 = calage, A NE PAS GRAVER.
+   Reglage a trouver sur l'eprouvette (6 trous de 0,5 mm) : aucun reglage publie pour cette machine.
+   Remplissage, forte puissance, series courtes avec refroidissement, descendre le focus avec la profondeur.
+   Controle : lumiere visible a travers chaque trou. Brosser, alcool, pas de continuite par le charbon.
+   Ensuite AGRANDIR au foret carbure, le trou de 0,5 sert de guide :
+     0,9 : C2 C3 C4 | 1,0 : ESP32 A4988 connecteurs R1 R2 C1 strap | 1,1 : 7805
+     1,4 : bornier 12V, diode | 3,2 : 4 fixations
+
+5. DECOUPE DU TOUR, EN TOUT DERNIER
+      6_DECOUPE_TOUR_trait.svg         94 x 60 mm, un seul trait ferme (scie, fraiseuse, ou trait repere)
+      6bis_DECOUPE_TOUR_sillon_0.5mm   95 x 61 mm, sillon a remplir, hors carte : piece finie 94 x 60 (laser, FR4 epais)
+   Calage : MEME CENTRE que la carte. Coin haut-gauche de 6bis = coin de la carte moins 0,5 mm en X et Y.
+   Laisser un petit pont ou bloquer la piece. On peut aussi graver un sillon puis casser / limer.
+
+6. CALAGE
+   La camera n'est pas assez precise pour un PCB (Aalto). Tout faire dans un seul projet, meme origine,
+   grouper les calques, plaque bridee. Ne jamais deplacer la plaque entre les etapes 3, 4B et 5.
+
+SECURITE : FR4 + cuivre = fumees toxiques. Extraction active, capot ferme, jamais sans surveillance. Poncage sous masque.

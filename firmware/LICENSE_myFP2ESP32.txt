@@ -1,0 +1,20 @@
+myFP2ESP32 License
+
+This code is released under license. If you copy or write new code based on the myFP2ESP32 code you must the following THREE lines.
+
+Based on Project myFP2ESP32 on SourceForge 
+© Authors R Brown, C Garner, H Manz, P Porters, M Gulino, E Harant 2014-2025.
+https://sourceforge.net/projects/myfocuserpro2-esp32/
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), the rights to use, copy, modify, merge, publish, distribute, sublicense copies of the Software (from the authors), subject to the following conditions:
+
+1. The above notice shall be included in all copies or substantial portions of this Software.
+2. The software cannot be sold or charged for in any way, either as part of a package, license fee, annual charges or premiums and shall include the copyright notice above.
+3. The source-code to any software MUST be made available in full source-code form (including modified source files) and free to download without payment and include the copyright notice above
+
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+DISCLAIMER
+No obligation or responsibility is accepted on the part of the author, for any mishaps or failures caused by this product or use of this product. Users intending to use this product do so at their own risk and usage of product is deemed to be acceptance of those risks. In other words, the author(s) accepts no responsibility to damage caused to any equipment or goods or self by using this project, or loss of income or all other losses that are incurred.

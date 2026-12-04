@@ -1,0 +1,3 @@
+{ 
+"brdname":"C6_WROOM_1_ULN2003", "brddrv":"ULN2003", "brdnum":221, "sdapin":5, "sclpin":6, "stepsrev":2048, "fixedsmode":-1, "maxstepmode":2, "stepmode":1, "enpin":-1, "steppin":-1, "dirpin":-1, "temppin":18, "hpswpin":20, "inledpin":22, "outledpin":23, "pb1pin":2, "pb2pin":21, "irpin":19, "brdpins":[11,10,1,0], "msdelay":8000 
+}

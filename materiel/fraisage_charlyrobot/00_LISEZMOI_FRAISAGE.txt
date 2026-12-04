@@ -1,0 +1,74 @@
+ASTROLIVIER FOCUSER V4 - FRAISAGE A LA CHARLY ROBOT (fraise javelot)
+Carte simple face 94 x 60 mm, cuivre DESSOUS. Meme schema et meme placement que la V3.
+
+CE QUI CHANGE PAR RAPPORT A LA V3 (laser)
+- Plan de masse plein, sans freins thermiques : moins de petits detours a usiner.
+- Peu de textes, tous grands (1,8 a 4,2 mm), dans une police tres epaisse, graves EN CREUX
+  dans le plan de masse et lisibles cote cuivre. La marque AstrOlivier (Saturne + titre) est sous l'ESP32.
+- Isolement mini entre equipotentielles : 0,64 mm. Cuivre mini : 0,8 mm (hors interieur des lettres).
+- Les zones enfermees entre pistes sont laissees en cuivre (flottant) : rien a vider.
+- Ordre des broches donne par des legendes, en partant de la pastille CARREE :
+    OLED : GND VCC SCL SDA     TEMP : GND DQ 3V3     JOYSTICK : GND 3V3 X Y SW
+  Pastille carree = GND sur les connecteurs, + sur les chimiques, broche EN sur l'A4988.
+
+FICHIERS
+A) Pour un logiciel de FAO (CopperCAM, installe sur ce PC, ou FlatCAM) : C'EST LA VOIE CONSEILLEE
+   AstrOlivier_Focuser-B_Cu.gbl         cuivre, couche DESSOUS (Gerber RS-274X, mm, vue de dessus comme tout Gerber)
+   AstrOlivier_Focuser-PTH.drl          percages (Excellon, mm) : 0,9 / 1,0 / 1,1 / 1,4 / 3,2 mm
+   AstrOlivier_Focuser-Edge_Cuts.gm1    contour de la carte 94 x 60
+   CopperCAM : Fichier > Ouvrir > Nouveau circuit = .gbl, puis Percages = .drl, Contour = .gm1.
+   Declarer la couche comme cuivre COTE SOUDURE (dessous) : le logiciel retourne lui-meme la vue.
+   Controle : en vue usinage, "AstrOlivier FOCUSER" doit se lire A L'ENDROIT.
+   Outil de gravure = javelot, largeur de coupe a la profondeur choisie (voir tableau). 2 passes d'isolation.
+
+B) Trajectoires toutes faites, deja en MIROIR (vue cote cuivre, origine coin bas-gauche), fraise de 0,25 mm :
+   1_CHARLY_cote-cuivre_MIROIR.dxf      calques ISOLATION (a usiner), PERCAGE_0,9 ... PERCAGE_3,2,
+                                        CONTOUR (bord de carte, fraise a compenser), CUIVRE (reference, ne pas usiner)
+   2_CHARLY_isolation_..._MIROIR.plt    HPGL : isolation (stylo 1), 2 passes, 6,0 m de trajet
+   3_CHARLY_percage_..._MIROIR.plt      HPGL : un point par trou, un stylo par diametre (SP3 = 0,9 ... SP7 = 3,2)
+   4_CHARLY_contour-carte_..._MIROIR.plt HPGL : contour (a decaler du rayon de la fraise, a l'exterieur)
+   Ne PAS re-miroiter ces fichiers B. Pour une autre largeur de coupe, demander : c'est regenere en 1 min.
+
+D) G-code MACH3, programme COMPLET en un seul fichier (isolation + evidement antenne + percages) :
+   5_MACH3_isolation_G41_javelot30-0.3_prof0.10.tap
+      1. T1 javelot 30 deg pointe 0,3, profondeur 0,10 mm (coupe 0,354 mm), S18000.
+         Isolation : programme le BORD DU CUIVRE avec compensation G41 D1 (outil a gauche = hors cuivre).
+         >>> Dans Mach3 : Config > Tool Table, outil 1, Diametre = 0.354 <<<
+         Chaque contour : amorce perpendiculaire (plus longue que le rayon), G41 sur un G1, tour complet,
+         G40 sur la sortie. Les creux plus etroits que l'outil sont supprimes d'avance : pas d'erreur de gouge.
+         194 contours, 3,4 m, environ 10 min.
+      2. Evidement de la zone sans cuivre sous l'antenne WiFi/Bluetooth de l'ESP32 (19,5 x 6,6 mm),
+         toujours avec T1, en G40 : 17 passes concentriques au pas de 0,17 mm (recouvrement total).
+      3. Percages : remontee a Z20, M5, Tn M6, S12000 M3, redescente a Z2, puis chaque trou (Z2 -> Z-1,8 a F150 -> Z2) :
+         T2 = 0,9 mm (6 trous)  T3 = 1,0 mm (70)  T4 = 1,1 mm (3)  T5 = 1,4 mm (4)  T6 = 3,2 mm (4)
+         Prevoir un martyr sous la plaque (Z-1,8 traverse les 1,6 mm de FR4).
+      Avances : F350 en travail, F150 en plongee Z. Z20 UNIQUEMENT pour les changements d'outil (T1 a T6) ;
+      tous les autres deplacements rapides se font a Z2, fin de programme comprise.
+      Apres chaque T.. M6, refaire le Z0 du nouvel outil sur le cuivre si la machine n'a pas de palpeur
+      d'outil (les forets ne sortent jamais a la meme longueur).
+   5b_MACH3_isolation_SANS-compensation_centre-outil_prof0.10.tap
+      Meme programme complet, isolation en trajectoire du centre de l'outil deja decalee (G40) : a utiliser
+      si la compensation de Mach3 rale. C'est aussi celui a ouvrir dans NC Viewer (qui ignore G41).
+   Origine X0 Y0 = coin BAS-GAUCHE de la carte vue cote cuivre, Z0 = surface du cuivre (palper).
+   Simulation faite sur les fichiers : aucune piste ni pastille entamee (isolation et evidement) ; seul
+   l'interieur de quelques lettres du plan de masse est legerement mange (0,2 mm2 en tout).
+   Autre profondeur ou autre fraise : demander, le fichier est regenere (diametre = 0,3 + 2 x prof x 0,268).
+
+C) Controles : APERCU_cote-cuivre.svg (cuivre + trajectoires en rouge), APERCU_cuivre_seul_cote-cuivre.svg
+
+LARGEUR DE COUPE D'UNE JAVELOT : largeur = pointe + 2 x profondeur x tan(angle / 2)
+   Javelot 30 deg, pointe 0,1 mm :  prof. 0,10 -> 0,15 mm   prof. 0,20 -> 0,21 mm   prof. 0,28 -> 0,25 mm
+   Javelot 60 deg, pointe 0,1 mm :  prof. 0,08 -> 0,19 mm   prof. 0,13 -> 0,25 mm   prof. 0,20 -> 0,33 mm
+   Le cuivre fait 35 um : 0,10 a 0,15 mm de profondeur suffit, avec une plaque bien plane (scotch double face
+   sur martyr surface, ou palpage). Un manque de planeite de 0,1 mm change la largeur de pres de 0,1 mm.
+   L'isolement de 0,64 mm accepte toute fraise de 0,15 a 0,5 mm de coupe.
+
+ORDRE CONSEILLE
+1. Plaque cuivre vers le HAUT, bridee, origine prise au coin bas-gauche de la carte (vue cote cuivre).
+2. Gravure isolation (javelot).
+3. Percages au foret (meme origine) : 0,9 C2 C3 C4 | 1,0 general | 1,1 7805 | 1,4 bornier et diode | 3,2 fixations.
+4. Detourage : fraise 1 a 2 mm, en plusieurs passes, en laissant 2 ou 3 petits ponts.
+5. Ebavurer au papier fin, controler au multimetre qu'aucune piste ne touche le plan.
+6. Strap ST1 (fil nu) : il relie les deux moities du plan de masse, ne pas l'oublier.
+
+SECURITE : poussiere de FR4 = fibre de verre, aspiration et masque.

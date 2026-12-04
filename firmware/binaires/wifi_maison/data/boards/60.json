@@ -1,0 +1,3 @@
+{ 
+"brdname":"PRO2ESP32LOLINS2MINI", "brddrv":"DRV8825", "brdnum":60, "sdapin":33, "sclpin":35, "stepsrev":-1, "fixedsmode":1, "maxstepmode":32, "stepmode":1, "enpin":7, "steppin":9, "dirpin":11, "temppin":18, "hpswpin":-1, "inledpin":-1, "outledpin":-1, "pb1pin":-1, "pb2pin":-1, "irpin":-1, "brdpins":[-1,-1,-1,-1], "msdelay":4000 
+}

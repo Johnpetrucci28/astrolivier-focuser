@@ -1,0 +1,3 @@
+{ 
+"brdname":"C6_WROOM_1_ADPT_ESP32DEV", "brddrv":"DRV8825", "brdnum":226, "sdapin":5, "sclpin":6, "stepsrev":-1, "fixedsmode":-1, "maxstepmode":32, "stepmode":2, "enpin":11, "steppin":7, "dirpin":4, "temppin":18, "hpswpin":20, "inledpin":22, "outledpin":23, "pb1pin":2, "pb2pin":21, "irpin":19, "brdnum":226, "brdpins":[10,1,0,-1], "msdelay":4000 
+}

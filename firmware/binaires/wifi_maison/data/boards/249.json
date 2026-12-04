@@ -1,0 +1,3 @@
+{ 
+"brdname":"S3_DEVKITC_1_ADPT_TMC2225", "brddrv":"TMC2225", "brdnum":249, "sdapin":5, "sclpin":6, "stepsrev":4112, "fixedsmode":-1, "maxstepmode":256, "stepmode":4, "enpin":40, "steppin":47, "dirpin":21, "temppin":4, "hpswpin":14, "inledpin":46, "outledpin":9, "pb1pin":16, "pb2pin":17, "irpin":18, brdpins":[-1,-1,-1,-1], "msdelay":4000 
+}

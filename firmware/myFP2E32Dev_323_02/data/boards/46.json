@@ -1,0 +1,3 @@
+{ 
+"brdname":"PRO2ESP32L298N", "brddrv":"L298N", "brdnum":46, "sdapin":21, "sclpin":22, "stepsrev":1028, "fixedsmode":-1, "maxstepmode":2, "stepmode":1, "enpin":-1, "steppin":-1, "dirpin":-1, "temppin":13, "hpswpin":4, "inledpin":18, "outledpin":19, "pb1pin":34, "pb2pin":35, "irpin":15, "brdpins":[14,27,26,25], "msdelay":8000 
+}

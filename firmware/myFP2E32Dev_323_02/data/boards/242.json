@@ -1,0 +1,3 @@
+{
+"brdname":"S3_DEVKITC_1_GPIODRV", "brddrv":"DRV8825", "brdnum":242, "sdapin":5, "sclpin":6, "stepsrev":2048, "fixedsmode":-1, "maxstepmode":32, "stepmode":1, "enpin":18, "steppin":17, "dirpin":21, "temppin":4, "hpswpin":-1, "inledpin":-1, "outledpin":-1, "pb1pin":-1, "pb2pin":-1, "irpin":-1, "brdpins":[-1,-1,-1,-1], "msdelay":4000 
+}

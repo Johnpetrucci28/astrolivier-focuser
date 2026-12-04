@@ -1,0 +1,3 @@
+{ 
+"brdname":"S3_DEVKITC_1_L298N", "brddrv":"L298N", "brdnum":231, "sdapin":5, "sclpin":6, "stepsrev":800, "fixedsmode":-1, "maxstepmode":2, "stepmode":1, "enpin":-1, "steppin":-1, "dirpin":-1, "temppin":4, "hpswpin":14, "inledpin":46, "outledpin":9, "pb1pin":16, "pb2pin":17, "irpin":18, "brdpins":[48,39,40,38], "msdelay":4000 
+}

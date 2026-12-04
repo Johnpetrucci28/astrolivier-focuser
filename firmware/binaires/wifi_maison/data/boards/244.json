@@ -1,0 +1,3 @@
+{ 
+"brdname":"S3_DEVKITC_1_GPIOULN", "brddrv":"ULN2003", "brdnum":244, "sdapin":5, "sclpin":6, "stepsrev":2048, "fixedsmode":-1, "maxstepmode":2, "stepmode":1, "enpin":-1, "steppin":-1, "dirpin":-1, "temppin":4, "hpswpin":-1, "inledpin":-1, "outledpin":-1, "pb1pin":-1, "pb2pin":-1, "irpin":-1, "brdpins":[18,17,14,46], "msdelay":4000 
+}

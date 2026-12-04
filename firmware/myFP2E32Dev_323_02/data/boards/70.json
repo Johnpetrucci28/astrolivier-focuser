@@ -1,0 +1,3 @@
+{ 
+"brdname":"PRO2ESP32CL42T", "brddrv":"CL42T", "brdnum":70, "sdapin":21, "sclpin":22, "stepsrev":1600, "fixedsmode":1, "maxstepmode":1, "stepmode":1, "enpin":27, "steppin":25, "dirpin":26, "temppin":13, "hpswpin":4, "inledpin":18, "outledpin":19, "pb1pin":34, "pb2pin":35, "irpin":15, "brdpins":[-1,-1,-1,-1], "msdelay":4000 
+}

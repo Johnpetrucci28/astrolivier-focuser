@@ -1,0 +1,3 @@
+{ 
+"brdname":"PRO2ESP32TMC2209LGTM", "brddrv":"TMC2209", "brdnum":61, "sdapin":22, "sclpin":21, "stepsrev":-1, "fixedsmode":-1, "maxstepmode":256, "stepmode":4, "enpin":2, "steppin":23, "dirpin":18, "temppin":25, "hpswpin":36, "inledpin":-1, "outledpin":-1, "pb1pin":34, "pb2pin":35, "irpin":-1, "brdpins":[27,26,4,-1], "msdelay":24000 
+}

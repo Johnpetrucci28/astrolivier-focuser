@@ -1,0 +1,3 @@
+{ 
+"brdname":"PRO2ESP32WEMOSDRV8825H", "brddrv":"DRV8825", "brdnum":50, "sdapin":4, "sclpin":5, "stepsrev":-1, "fixedsmode":4, "maxstepmode":32, "stepmode":4, "enpin":14, "steppin":12, "dirpin":13, "temppin":4, "hpswpin":-1, "inledpin":-1, "outledpin":-1, "pb1pin":-1, "pb2pin":-1, "irpin":-1, "brdpins":[-1,-1,-1,-1], "msdelay":2000 
+}

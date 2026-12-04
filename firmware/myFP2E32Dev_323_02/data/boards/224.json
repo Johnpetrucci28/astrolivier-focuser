@@ -1,0 +1,3 @@
+{ 
+"brdname":"C6_WROOM_1_DIY_DRV8825", "brddrv":"DRV8825", "brdnum":224, "sdapin":5, "sclpin":6, "stepsrev":-1, "fixedsmode":-1, "maxstepmode":32, "stepmode":-1, "enpin":11, "steppin":7, "dirpin":4, "temppin":18, "hpswpin":20, "inledpin":22, "outledpin":23, "pb1pin":2, "pb2pin":21, "irpin":19, "brdpins":[11,10,1,0], "msdelay":8000 
+}

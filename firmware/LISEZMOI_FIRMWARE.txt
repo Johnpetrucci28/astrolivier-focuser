@@ -1,0 +1,103 @@
+ASTROLIVIER FOCUSER - FIRMWARE myFP2ESP32 323_02 adapte a la carte (ESP32 30 broches + A4988 + KY-023)
+
+Base : myFP2E32Dev 323_02 (R. Brown et coll., SourceForge), compile avec le core ESP32 3.3.8,
+schema de partitions "No OTA (2 Mo appli / 2 Mo fichiers)", comme le fait l'auteur.
+Based on Project myFP2ESP32 on SourceForge
+(c) Authors R Brown, C Garner, H Manz, P Porters, M Gulino, E Harant 2014-2025.
+https://sourceforge.net/projects/myfocuserpro2-esp32/
+Usage personnel uniquement, ne pas revendre ni rediffuser sans les sources.
+
+=== 1. FLASHER (le plus simple : mode point d'acces) ===
+- Brancher l'ESP32 en USB (sans le 12 V, ou avec, peu importe). Pilote CP210x ou CH340 si le port COM n'apparait pas.
+- Double-cliquer binaires\flasher.bat, choisir la variante, taper le port (ex : COM5).
+  Si "Failed to connect" : maintenir le bouton BOOT de l'ESP32 au debut du flash.
+- Sans ce PC : site https://espressif.github.io/esptool-js/ (Chrome/Edge), adresse 0x0,
+  fichier AstrOlivier_Focuser_ACCESSPOINT_COMPLET_0x0.bin (firmware + pages web en un seul fichier).
+
+=== 2. PREMIER DEMARRAGE ===
+- Reseau Wi-Fi : AstrOlivier-Focuser     mot de passe : astrolivier
+- Pages de reglage (Management Server) : http://192.168.4.1:6060   (identifiant admin / admin)
+- Logiciels (ASCOM myFP2ESP32, INDI, NINA via ASCOM) : TCP/IP 192.168.4.1 port 2020
+- Actifs par defaut : ecran OLED, sonde DS18B20, joystick KY-023 (mode "Joystick 2").
+  JOYSTICK CONTINU : tant qu'il est pousse a gauche / a droite, le moteur rentre / sort ; relache = arret.
+  APPUI (clic) = vitesse suivante : LENT 3 tr/min -> MOYEN 20 tr/min -> RAPIDE 200 tr/min (MOYEN au
+  demarrage). La vitesse choisie s'affiche sur l'OLED au repos. Filtre : il faut 4 lectures de suite
+  hors du point mort pour partir, un faux contact ne lance plus de mouvement.
+- Micro-pas par defaut : 1/4 (reglable 1, 1/2, 1/4, 1/8, 1/16 ; 1/32 n'existe pas sur l'A4988).
+- Moteur declare a 200 pas/tour (NEMA17 1,8 deg) : pure information, n'empeche pas un autre moteur.
+
+=== 2b. PILOTAGE AU TELEPHONE ===
+- Connecte au Wi-Fi AstrOlivier-Focuser, ouvrir  http://192.168.4.1  (port 80, sans identifiant).
+  (Si le "Web Server" d'origine est active dans les reglages, la page passe sur le port 8080.)
+- Position en gros, etat (Pret / Sortie / Rentree), barre de progression, cible, temperature.
+- IMPULSIONS : 1 / 10 / 100 / 1000 pas ou valeur libre, boutons Rentrer / Sortir.
+- DUREE : 0,1 a 10 s, le moteur tourne pendant ce temps a la vitesse reglee.
+  "Maintenir appuye" : tourne tant que le doigt reste sur le bouton (arret auto si le Wi-Fi coupe).
+- POSITION CIBLE : aller a une valeur (bornee entre 0 et Max) ; 4 memoires (appui long = enregistrer
+  la position actuelle, memorisees dans le telephone).
+- MOTEUR : vitesse reglable de 20 a 4000 pas/s (curseur ou Lente 100 / Moyenne 400 / Rapide 1200),
+  affichee aussi en tr/min ; enregistree dans la carte. Elle sert aussi au joystick et a ASCOM.
+  (Le reglage lent/moyen/rapide d'origine n'agit que sur les cartes TMC2209 : sans effet ici.)
+  "Bloque au repos" : bobines alimentees entre les mouvements (le moteur garde sa position, chauffe un peu).
+- REGLAGES : definir la position actuelle (sans bouger).
+- Bouton STOP toujours visible en bas. "Mode nuit" = tout en rouge.
+- Pendant un mouvement, les autres commandes sont refusees (sauf STOP et le maintien).
+
+=== 2c. ECRAN OLED ===
+- Ligne du haut : AstrOlivier + etat. Dessous : barre de progression pendant un mouvement.
+- Au centre, la position en gros chiffres. Puis "Cible" (en mouvement) ou "Max" (au repos), le
+  micro-pas (+ vitesse du joystick au repos), la temperature et l'adresse IP (ou "BT attente" /
+  "BT connecte" en version Bluetooth). Rafraichi toutes les 0,3 s en mouvement, 1 s au repos.
+
+=== 2d. VERSION BLUETOOTH (Wi-Fi coupe : moins de courant, le 7805 chauffe moins) ===
+- binaires\flasher.bat (choix 1), ou le fichier AstrOlivier_Focuser_BLUETOOTH_COMPLET_0x0.bin a l'adresse 0x0 (comme le mode point
+  d'acces). Le Wi-Fi n'est jamais demarre : pas de page web ni de serveur TCP/IP en Bluetooth.
+- Appli AstrOlivier Focuser (APK signe) ou page https://johnpetrucci28.github.io/astrolivier-focuser/
+  (Chrome Android) : interface complete. Sinon, appli "Serial Bluetooth Terminal" (Kai Morich), menu Devices > onglet Bluetooth LE,
+  appareil "AstrOlivier-Focuser". Reglages conseilles : Send > Newline = LF.
+- Commandes (une par ligne, ou separees par ; , majuscules ou minuscules) :
+    +100 / -100      sortir / rentrer de 100 pas
+    G12500           aller a la position 12500
+    D+2000 / D-2000  tourner 2 s vers l'exterieur / l'interieur
+    STOP  (ou X)     arret
+    V400             vitesse 400 pas/s (20 a 4000)
+    B1 / B0          moteur bloque au repos oui / non
+    P0               definir la position actuelle (sans bouger)
+    ?                etat         J  diagnostic joystick         AIDE  liste
+- Etat renvoye : Pos 1234 | Cible 1500 | Mvt 1 | V 400 | Bloq 0 | T 18.4 | Max 80000
+  (toutes les 0,3 s en mouvement, toutes les 5 s au repos).
+- Astuce : dans l'appli, appui long sur M1..M7 pour en faire des boutons (ex : -100, +100, STOP, ?).
+- USB (ASCOM, NINA) : port COM du CH340 a 115200 bauds, driver ASCOM myFP2ESP32 / myFocuserPro2 en
+  liaison serie (protocole :xx#). Les memes commandes texte marchent aussi dans un terminal serie.
+  L'ouverture du port redemarre l'ESP32 (auto-reset du CH340) : attendre ~2 s avant la 1re commande.
+
+=== 3. VARIANTE "WIFI DE LA MAISON" (facultatif) ===
+- Ouvrir binaires\wifi_maison\data\wificonfig.json et remplacer MON_WIFI / MOT_DE_PASSE
+  (WIFI_2 / MOT_DE_PASSE_2 = second reseau de secours, peut rester tel quel).
+- Lancer binaires\wifi_maison\refaire_image_et_flasher.bat (apres construire.ps1) : il refait l'image et flashe.
+- ATTENTION : si aucun des deux reseaux ne repond, la carte redemarre en boucle.
+  Il suffit alors de reflasher la version point d'acces.
+- Adresse IP : donnee par la box (affichee sur l'OLED au demarrage).
+
+=== 4. AVANT DE BRANCHER LE MOTEUR ===
+- Regler le courant de l'A4988 (potentiometre) : Vref = I_moteur x 8 x Rs. Avec Rs = 0,068 ohm (cas le
+  plus courant, verifier les resistances R050/R068/R100 sur le module) : Vref = I x 0,544.
+  Ex. moteur 1 A : Vref = 0,54 V, mesure entre le curseur du potentiometre et GND. Commencer a 70 %.
+- Ne jamais brancher / debrancher le moteur sous tension (l'A4988 n'aime pas).
+
+=== 5. CORRECTIONS APPORTEES AU CODE D'ORIGINE (copie modifiee, sources d'origine intactes) ===
+- A4988 : table des micro-pas propre a l'A4988 (1/16 = MS1 MS2 MS3 hauts ; le code DRV8825 envoyait
+  pour 1/16 et 1/32 des combinaisons que l'A4988 ne connait pas) et 1/32 ramene a 1/16. Fichier carte 44.json : pilote A4988, 1/16 maxi.
+- Broches MS1-MS3 jamais passees en sortie sur cette carte : le micro-pas n'avait aucun effet. Corrige.
+- Joystick 2 (KY-023) : la valeur lue n'etait pas memorisee, le focuser rentrait sans arret des
+  l'activation. Corrige. Le bouton du joystick ne fait plus de lecture analogique dans une interruption
+  (risque de plantage) et sert d'arret d'urgence.
+- Le choix joystick / boutons enregistre n'etait pas restaure au redemarrage. Corrige.
+- Joystick debranche : l'entree 34 flotte (pres de 0 sur l'ESP32 nu, vers 3600 sur la carte) et le
+  focuser bougeait sans arret. Au demarrage, le joystick n'est charge que si sa sortie X est au milieu
+  de course ET stable (ecart < 150 sur 64 lectures) ; sinon message "joystick absent" sur le port serie.
+  Le centre est mesure a ce moment-la (au lieu de 1837 fixe) : NE PAS toucher le joystick a la mise
+  sous tension. Brancher le joystick puis redemarrer pour le retrouver.
+- Valeurs par defaut : course 0 a 80000 pas, nom AstrOlivier, ecran, sonde et joystick actifs, IP dynamique, identifiants
+  Wi-Fi d'exemple de l'auteur remplaces par des valeurs neutres.
+Script des modifications : astrolivier\patch_astrolivier.py (lance par construire.ps1) (s'applique sur la 323_02 d'origine).

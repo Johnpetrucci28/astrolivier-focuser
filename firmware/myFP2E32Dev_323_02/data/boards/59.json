@@ -1,0 +1,4 @@
+{ 
+"brdname":"PRO2ESP32ST6128", "brddrv":"ST6128",
+"brdnum":59, "sdapin":22, "sclpin":21, "stepsrev":1024, "fixedsmode":1, "maxstepmode":128, "stepmode":1, "enpin":27, "steppin":25, "dirpin":26, "temppin":13, "hpswpin":4, "inledpin":18, "outledpin":19, "pb1pin":34, "pb2pin":35, "irpin":15, "brdpins":[-1,-1,-1,-1], "msdelay":1200 
+}

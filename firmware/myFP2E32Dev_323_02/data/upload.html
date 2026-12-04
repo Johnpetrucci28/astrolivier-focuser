@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Cache-Control" content="no-cache">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+  <title>myFP2E32Dev MANAGEMENT SERVER</title>
+  <link rel="stylesheet" href="style.css">  
+</head>
+<body>
+  <div class="container">
+    <div class="header-section">
+      <p style="font-size:16px;"><strong>myFP2ESP32-DEV Upload Files</strong></p>
+      <p>File types supported</p>
+      <p>css, html, ico, json, png, txt, xhtml</p>
+    </div>
+    <div class="drop-section">
+      <div class="col">
+        <div class="upload-icon">
+            <img src="/icons/upload2.png" height="45" width="35" alt="upload files">
+        </div>
+        <span>Drag & Drop your files here</span>
+        <span>OR</span>
+        <button class="file-selector">Browse Files</button>
+        <label for="filename"><a href="/"><img src="/icons/left-arrow.png" height="32" width="32" alt="go back"></a><input type="file" class="file-selector-input" multiple></label>
+      </div>
+    <div class="col">
+        <div class="drop-here">Drop Here</div>
+        </div>
+    </div>
+    <div class="list-section">
+        <div class="list-title">Uploaded Files</div>
+        <div class="list"></div>
+    </div>
+  </div>
+<script src="script.js"></script>
+</body>
+</html>
