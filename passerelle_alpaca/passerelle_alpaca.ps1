@@ -49,7 +49,7 @@ public class AstroFocuser {
     static string FindOnce() {
         foreach (string p in SerialPort.GetPortNames()) {
             AstroFocuser f = new AstroFocuser();
-            try { f.Open(p); if (f.Query("?") != null) { f.Close(); return p; } } catch { }
+            try { f.Open(p); if (f.QueryOnce("?") != null) { f.Close(); return p; } } catch { }
             f.Close();
         }
         return null;
@@ -80,10 +80,28 @@ public class AstroFocuser {
         }
     }
 
-    // envoie une commande texte et lit la ligne d'etat "Pos ... | Max ..."
+    // commande avec reprise : si la liaison USB a saute, on rouvre le port et on recommence
+    // (sans risque : G<n> est une position absolue, ? et STOP peuvent etre repetes)
     public string Query(string cmd) {
         lock (io) {
-            if (sp == null || !sp.IsOpen) return null;
+            for (int essai = 0; essai < 3; essai++) {
+                try {
+                    if (sp == null || !sp.IsOpen) { Open(PortName); Log("port " + PortName + " rouvert"); }
+                    return QueryOnce(cmd);
+                } catch (Exception e) {
+                    Log("liaison USB coupee (" + e.Message.Trim() + "), nouvel essai");
+                    try { if (sp != null) sp.Close(); } catch { }
+                    sp = null;
+                    Thread.Sleep(700);
+                }
+            }
+            return null;
+        }
+    }
+
+    // envoie une commande texte et lit la ligne d'etat "Pos ... | Max ..."
+    string QueryOnce(string cmd) {
+        lock (io) {
             sp.DiscardInBuffer();
             sp.Write(cmd + "\n");
             DateTime end = DateTime.Now.AddMilliseconds(1500);
@@ -116,7 +134,7 @@ public class AstroFocuser {
     // etat frais (au plus 200 ms)
     public void Refresh() {
         if ((DateTime.Now - lastPoll).TotalMilliseconds < 200) return;
-        if (Query("?") == null) throw new Exception("le focuser ne repond pas sur " + PortName);
+        if (Query("?") == null && Query("?") == null) { Log("pas de reponse du focuser"); throw new Exception("le focuser ne repond pas sur " + PortName); }
     }
 
     public void Move(long p) {
@@ -141,7 +159,12 @@ public class AstroFocuser {
     public volatile bool Running = true;
     // messages pour la fenetre : lus par la boucle PowerShell (les threads du serveur n'ont pas acces a PowerShell)
     public System.Collections.Concurrent.ConcurrentQueue<string> Logs = new System.Collections.Concurrent.ConcurrentQueue<string>();
-    public void Log(string m) { Logs.Enqueue(DateTime.Now.ToString("HH:mm:ss") + "  " + m); }
+    public string LogFile = "";
+    readonly object lf = new object();
+    public void Log(string m) {
+        Logs.Enqueue(DateTime.Now.ToString("HH:mm:ss") + "  " + m);
+        if (LogFile.Length > 0) lock (lf) { try { File.AppendAllText(LogFile, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + m + "\r\n"); } catch { } }
+    }
 
     public void Start() {
         http = new TcpListener(IPAddress.Any, HttpPort);
@@ -245,7 +268,7 @@ public class AstroFocuser {
         // ---- gestion Alpaca
         if (p == "/management/apiversions") { resp = Reply(a, "[1]", 0, ""); return; }
         if (p == "/management/v1/description") {
-            resp = Reply(a, "{\"ServerName\":\"AstrOlivier Focuser - passerelle USB\",\"Manufacturer\":\"AstrOlivier\",\"ManufacturerVersion\":\"1.0\",\"Location\":\"USB " + PortName + "\"}", 0, "");
+            resp = Reply(a, "{\"ServerName\":\"AstrOlivier Focuser - passerelle USB\",\"Manufacturer\":\"AstrOlivier\",\"ManufacturerVersion\":\"1.1\",\"Location\":\"USB " + PortName + "\"}", 0, "");
             return;
         }
         if (p == "/management/v1/configureddevices") {
@@ -281,7 +304,7 @@ public class AstroFocuser {
                 case "disconnect": Connected = false; resp = Reply(a, null, 0, ""); return;
                 case "description": resp = Reply(a, J("Focuser AstrOlivier (ESP32 + A4988) par USB"), 0, ""); return;
                 case "driverinfo": resp = Reply(a, J("Passerelle Alpaca USB AstrOlivier, protocole texte du firmware"), 0, ""); return;
-                case "driverversion": resp = Reply(a, J("1.0"), 0, ""); return;
+                case "driverversion": resp = Reply(a, J("1.1"), 0, ""); return;
                 case "interfaceversion": resp = Reply(a, "3", 0, ""); return;
                 case "name": resp = Reply(a, J("AstrOlivier Focuser (USB)"), 0, ""); return;
                 case "supportedactions": resp = Reply(a, "[]", 0, ""); return;
@@ -319,6 +342,14 @@ public class AstroFocuser {
         catch (Exception e) { resp = Reply(a, null, UNSPEC, e.Message); }
     }
 }
+
+// desactive la croix de la fenetre : une fermeture par erreur couperait N.I.N.A. du focuser
+public static class AstroFenetre {
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetConsoleWindow();
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetSystemMenu(IntPtr h, bool revert);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool DeleteMenu(IntPtr menu, uint pos, uint flags);
+    public static void SansCroix() { DeleteMenu(GetSystemMenu(GetConsoleWindow(), false), 0xF060, 0); }
+}
 '@
 
 $Host.UI.RawUI.WindowTitle = 'AstrOlivier Focuser - passerelle Alpaca USB'
@@ -333,14 +364,20 @@ $f.PortName = $Port
 $f.HttpPort = $HttpPort
 $f.Open($Port)
 if (-not $f.Query('?')) { Write-Host "Pas de reponse du focuser sur $Port" -ForegroundColor Red; Read-Host 'Entree pour quitter'; exit 1 }
+$dossier = Join-Path $env:LOCALAPPDATA 'AstrOlivier'
+New-Item -ItemType Directory -Force $dossier | Out-Null
+$f.LogFile = Join-Path $dossier 'passerelle_alpaca.log'
 $f.Start()
+$f.Log("demarrage v1.1 sur $Port, position $($f.Pos)")
+[AstroFenetre]::SansCroix()
 Write-Host ("Focuser sur {0} : position {1}, course 0..{2}" -f $Port, $f.Pos, $f.Max) -ForegroundColor Green
 Write-Host ("Serveur Alpaca : http://localhost:{0}   (focuser n. 0, decouverte UDP 32227)" -f $HttpPort)
-Write-Host 'Dans N.I.N.A. : Equipement > Focuser > "AstrOlivier Focuser (USB)". Laisser cette fenetre ouverte ; Ctrl+C pour arreter.'
+Write-Host 'Dans N.I.N.A. : Equipement > Focuser > "AstrOlivier Focuser (USB)". Laisser cette fenetre ouverte (croix desactivee) ; Ctrl+C pour arreter.'
 try {
   while ($true) {
     $m = $null
     while ($f.Logs.TryDequeue([ref]$m)) { Write-Host $m }
     Start-Sleep -Milliseconds 200
   }
-} finally { $f.Running = $false; $f.Close() }
+} catch { $f.Log("erreur : $_"); throw
+} finally { $f.Log('arret'); $f.Running = $false; $f.Close() }

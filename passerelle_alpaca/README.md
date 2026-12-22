@@ -31,6 +31,9 @@ ajouter un appareil Alpaca à la main : adresse `127.0.0.1`, port `32323`, focus
 - Position absolue, course lue sur la carte (0 à 80000), température si la sonde DS18B20 est présente,
   arrêt, mouvement en cours interrompu proprement si N.I.N.A. demande une nouvelle position.
 - L'ouverture du port ne redémarre pas l'ESP32 (DTR et RTS maintenus bas).
+- Si la liaison USB saute un instant, le port est rouvert tout seul.
+- La croix de la fenêtre est désactivée (la fermer couperait N.I.N.A.) : **Ctrl+C** pour arrêter.
+- Journal : `%LOCALAPPDATA%\AstrOlivier\passerelle_alpaca.log`.
 
 Aucune dépendance : Windows PowerShell 5.1 et .NET Framework, présents sur tout Windows 10/11.
 Licence MIT, © 2026 Olivier (AstrOlivier).
