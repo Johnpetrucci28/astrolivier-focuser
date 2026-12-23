@@ -49,7 +49,7 @@ Usage personnel uniquement, ne pas revendre ni rediffuser sans les sources.
   micro-pas (+ vitesse du joystick au repos), la temperature et l'adresse IP (ou "BT attente" /
   "BT connecte" en version Bluetooth). Rafraichi toutes les 0,3 s en mouvement, 1 s au repos.
 
-=== 2d. VERSION BLUETOOTH (Wi-Fi coupe : moins de courant, le 7805 chauffe moins) ===
+=== 2d. VERSION BLUETOOTH (Wi-Fi coupe : moins de courant consomme) ===
 - binaires\flasher.bat (choix 1), ou le fichier AstrOlivier_Focuser_BLUETOOTH_COMPLET_0x0.bin a l'adresse 0x0 (comme le mode point
   d'acces). Le Wi-Fi n'est jamais demarre : pas de page web ni de serveur TCP/IP en Bluetooth.
 - Appli AstrOlivier Focuser (APK signe) ou page https://johnpetrucci28.github.io/astrolivier-focuser/

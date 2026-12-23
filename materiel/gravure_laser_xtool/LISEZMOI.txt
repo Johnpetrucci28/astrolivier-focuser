@@ -1,3 +1,5 @@
+ATTENTION : fichiers de l ANCIENNE carte a regulateur 7805 (pas la version MP1584).
+
 ﻿ASTROLIVIER FOCUSER - xTool F2 ULTRA MOPA (1064 nm)      Carte finie : 94,00 x 60,00 mm
 
 TOUS LES FICHIERS CUIVRE / TROUS SONT DEJA EN MIROIR : NE PAS RE-INVERSER. "COTE CUIVRE" doit se lire a l'endroit.

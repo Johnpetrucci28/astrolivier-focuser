@@ -96,7 +96,7 @@ for n, y in (('2B', 33.32), ('2A', 30.78), ('1A', 28.24), ('1B', 25.7)): lab(n, 
 lab('OLED', 87.5, 11.6, 2.0, 3); lab('TEMP', 87.5, 40.6, 2.0, 3)
 # legendes groupees (ordre des broches lu cote cuivre, de la pastille carree vers l'autre bout)
 lab('OLED : GND VCC SCL SDA', 69.5, 3.0, 1.8, 2)
-lab('TEMP : GND DQ 3V3', 47.0, 56.6, 1.8, 3)
+lab('GND DQ 3V3', 68.0, 50.0, 1.8, 3)
 lab('JOYSTICK', 11.8, 9.6, 2.0, 2); lab('GND 3V3 X Y SW', 11.8, 13.6, 1.8, 2)
 lab('A4988', 33.3, 31.5, 2.2, 3, rot=90)
 lab('USB', 58.0, 55.0, 2.0, 2)

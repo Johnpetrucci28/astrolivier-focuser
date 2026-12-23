@@ -6,17 +6,16 @@ Carte simple face 94 × 60 mm, schéma complet dans [`materiel/easyeda/SCH_MyFoc
 ## Schéma de principe
 
 ```
- Jack 12 V (P1) ──► 1N5822 (D1) ──► VM ──┬──► A4988 VMOT          (C1 100 µF 35 V + C2 330 nF sur VM)
-                                         └──► 7805 (U3) ──► +5 V ──► ESP32 VIN   (C3 100 nF + C4 100 µF 16 V)
+ Jack 12 V (P1) ──► 1N5822 (D1) ──► VM ──┬──► A4988 VMOT          (C1 100 µF 35 V sur VM)
+                                         └──► MP1584 (U3) ──► +5 V ──► ESP32 VIN
                                                                        │
                                                régulateur de l'ESP32 ──► 3V3 ──► A4988 VDD/RESET/SLEEP,
                                                                                  OLED, DS18B20, joystick
  ESP32 ──► STEP / DIR / EN / MS1-3 ──► A4988 ──► 1A 1B 2A 2B ──► moteur pas à pas (J1)
 ```
 
-Alimentation conseillée : **8 à 12 V, 2 A**. Le 7805 chauffe d'autant plus que la tension est haute
-(il dissipe (VM − 5 V) × courant de l'ESP32) : radiateur obligatoire, et la version **Bluetooth** du
-firmware (Wi-Fi coupé) consomme nettement moins.
+Alimentation conseillée : **8 à 12 V, 2 A**. Le 5 V vient d'un module abaisseur **MP1584**, qui chauffe très peu.
+**Régler sa sortie à 5,0 V au multimètre avant de brancher l'ESP32** (module alimenté, ESP32 retiré).
 
 ## ESP32 (module HW-394, 30 broches)
 
@@ -30,7 +29,7 @@ firmware (Wi-Fi coupé) consomme nettement moins.
 | 35 | Bouton du joystick | KY-023 SW, rappel 10 kΩ (R2) vers 3V3 |
 | 13 | Sonde de température (1-Wire) | DS18B20 DQ, rappel 4,7 kΩ (R1) vers 3V3 |
 | 21 / 22 | I2C SDA / SCL | OLED SSD1306 0,96" |
-| VIN | +5 V | sortie du 7805 |
+| VIN | +5 V | sortie du MP1584 |
 | 3V3 | 3,3 V | A4988 logique, OLED, DS18B20, joystick |
 | GND | masse commune | |
 

@@ -6,7 +6,7 @@ Carte **simple face, cuivre dessous**, 94 × 60 mm. Trois façons de la faire, t
 
 Lire `00_LISEZMOI_FRAISAGE.txt`. En résumé :
 - **Programme complet Mach3** : `5_MACH3_isolation_G41_javelot30-0.3_prof0.10.tap`
-  (isolation à la javelot 30° avec compensation G41, évidement sous l'antenne de l'ESP32, perçages T2 à T6).
+  (isolation à la javelot 30° avec compensation G41, évidement sous l'antenne de l'ESP32, perçages T2 à T5).
   Dans Mach3 : *Config › Tool Table*, outil 1, diamètre 0,354. M6 met en pause : changer l'outil, refaire le Z0, *Cycle Start*.
 - Variante sans compensation (et pour NC Viewer) : `5b_MACH3_isolation_SANS-compensation_…tap`.
 - Origine X0 Y0 = coin **bas-gauche vu côté cuivre**, Z0 = surface du cuivre. Martyr sous la plaque.
@@ -14,6 +14,7 @@ Lire `00_LISEZMOI_FRAISAGE.txt`. En résumé :
 
 ## 2. Gravure laser (xTool F2 Ultra MOPA) — [`materiel/gravure_laser_xtool/`](../materiel/gravure_laser_xtool)
 
+**Attention : ces fichiers sont ceux de l'ancienne carte à régulateur 7805**, pas de la version MP1584.
 Lire `LISEZMOI.txt`. Fichiers déjà **en miroir** (ne pas ré-inverser), mire d'échelle et éprouvette pour régler la puissance,
 sérigraphie côté composants.
 
@@ -28,6 +29,9 @@ sérigraphie côté composants.
 Zipper ces trois fichiers et les envoyer en carte **1 couche**, 1,6 mm.
 
 ## Contrôles avant soudure
+
+Pour la version MP1584, imprimer à **100 %** `materiel/fraisage_charlyrobot/APERCU_cote-cuivre.svg` et vérifier
+l'empreinte du module (les modules varient). Les deux fichiers ci-dessous montrent encore l'ancienne version à 7805.
 
 - [`materiel/verif_papier_1-1.pdf`](../materiel/verif_papier_1-1.pdf) : à imprimer **à 100 %** pour poser les composants dessus et vérifier les empreintes.
 - [`materiel/controle_vue_composants.svg`](../materiel/controle_vue_composants.svg) : placement et valeurs.

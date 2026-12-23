@@ -11,7 +11,7 @@ def txt(kind,x,y,h,s):
     b=tp.get_extents(); cx=(b.x0+b.x1)/2; cy=(b.y0+b.y1)/2
     d=' '.join('M '+' L '.join(f'{X(x)+(px-cx)*f:.3f} {Y(y)-(py-cy)*f:.3f}' for px,py in p) for p in tp.to_polygons())
     return f'TEXT~{kind}~{X(x)}~{Y(y)}~0.4~0~0~3~~{S(h):.2f}~{s}~{d}~~{gid()}~~0~'
-pk={'U1':'ESP32-DEVKIT-30PINS','U2':'A4988-CARRIER','U3':'TO-220-3','C2':'CAP-P5.08','C3':'CAP-P5.08','C4':'CAP-TH_P3.50','P1':'CONN-TH_2P-P5.08','D1':'DO-27-P12.7','C1':'CAP-TH_BD8.0-P3.50','R1':'R-AXIAL-P10.16','R2':'R-AXIAL-P10.16','ST1':'STRAP-P6.4'}
+pk={'U1':'ESP32-DEVKIT-30PINS','U2':'A4988-CARRIER','U3':'DC-DC-STEP-DOWN-MP1584','P1':'CONN-TH_2P-P5.08','D1':'DO-27-P12.7','C1':'CAP-TH_BD8.0-P3.50','R1':'R-AXIAL-P10.16','R2':'R-AXIAL-P10.16','ST1':'STRAP-P6.4'}
 lid={}
 # ---------- PCB
 sh=[f"TRACK~1~10~~{X(0)} {Y(0)} {X(L['W'])} {Y(0)} {X(L['W'])} {Y(L['H'])} {X(0)} {Y(L['H'])} {X(0)} {Y(0)}~{gid()}~0"]
@@ -81,15 +81,15 @@ u=N('U1'); nl=['EN','VP/36','VN/39','D34','D35','D32','D33','D25','D26','D27','D
 sym('U1',560,-420,[(i+1,nl[i],u[str(i+1)]) for i in range(15)],[(30-i,nr[i],u[str(30-i)]) for i in range(15)],140)
 a=N('U2'); ln=['EN','MS1','MS2','MS3','RST','SLP','STEP','DIR']; rn=['GND','VDD','1B','1A','2A','2B','GND','VMOT']
 sym('U2',260,-480,[(i+1,ln[i],a[str(i+1)]) for i in range(8)],[(16-i,rn[7-i],a[str(16-i)]) for i in range(8)])
-a=N('U3'); sym('U3',400,-680,[(1,'IN',a['1']),(2,'GND',a['2'])],[(3,'OUT',a['3'])],80)
+a=N('U3'); sym('U3',420,-680,[(n,n,a[n]) for n in ('IN+.1','IN+.2','IN-.1','IN-.2')],[(n,n,a[n]) for n in ('OUT+.1','OUT+.2','OUT-.1','OUT-.2')],100)
 def conn(ref,x,y,names): a=N(ref); sym(ref,x,y,[(i+1,nm,a[str(i+1)]) for i,nm in enumerate(names)],[],60)
 conn('P1',180,-690,['12V-','12V+']); conn('J1',260,-310,['2B','2A','1A','1B']); conn('J2',860,-600,['GND','+ (3V3!)','VRx','VRy','SW'])
 conn('J3',860,-480,['GND','VCC','SCL','SDA']); conn('J5',860,-310,['GND','DQ','3V3'])
 def two(ref,x,y): a=N(ref); sym(ref,x,y,[(1,'1' if ref!='D1' else 'A',a['1'])],[(2,'2' if ref!='D1' else 'K',a['2'])],40)
-two('D1',640,-690); two('C1',820,-690); two('R1',640,-240); two('R2',640,-180); two('ST1',820,-180); two('C2',400,-600); two('C3',640,-600); two('C4',400,-250)
+two('D1',640,-690); two('C1',820,-690); two('R1',640,-240); two('R2',640,-180); two('ST1',820,-180)
 fr=next(x for x in json.load(open(r'H:\EasyEDA\projects\Onstep\Onstep.json',encoding='utf8'))['schematics'][0]['dataStr']['shape'] if 'frame_lib_1' in x[:120])
 E.append(f"T~L~60~-770~0~#000080~Arial~14pt~~~~comment~AstrOlivier Focuser V4 (fraisage) - ESP32 + A4988 + KY-023 (brochage myFocuserPro2 ESP32)~1~start~{gid()}~0~")
-E.append(f"T~L~60~-60~0~#CC0000~Arial~9pt~~~~comment~7805 : prevoir un radiateur (12 V -> 5 V). KY-023 alimente en 3V3 (jamais 5V : GPIO34/35).~1~start~{gid()}~0~")
+E.append(f"T~L~60~-60~0~#CC0000~Arial~9pt~~~~comment~MP1584 : regler la sortie a 5,0 V AVANT de brancher l ESP32. KY-023 alimente en 3V3 (jamais 5V : GPIO34/35).~1~start~{gid()}~0~")
 ds={'head':{'docType':'1','editorVersion':'6.5.51','newgId':True,'c_para':{'Prefix Start':'1'},'c_spiceCmd':'null','hasIdFlag':True,'x':'0','y':'0','importFlag':0,'transformList':''},
  'canvas':'CA~1000~1000~#FFFFFF~yes~#CCCCCC~5~1000~1000~line~5~pixel~5~0~0','shape':[fr]+E,'BBox':{'x':0,'y':-806,'width':1149,'height':806},'colors':{}}
 json.dump({'editorVersion':'6.5.51','docType':'5','title':'MyFocuser_ESP32_V4','description':'','colors':{},'schematics':[{'docType':'1','title':'Sheet_1','description':'','dataStr':ds}]},open(HERE+'/../EasyEDA/SCH_MyFocuser_ESP32_V4.json','w',encoding='utf8'))

@@ -29,7 +29,7 @@ Sous Windows on peut aussi lancer `firmware\binaires\flasher.bat`.
 
 | Image | Pour qui |
 |---|---|
-| `…_BLUETOOTH_COMPLET_0x0.bin` | **conseillée** : Wi-Fi coupé (le 7805 chauffe moins), téléphone en Bluetooth, N.I.N.A. par USB (passerelle Alpaca) |
+| `…_BLUETOOTH_COMPLET_0x0.bin` | **conseillée** : Wi-Fi coupé (moins de consommation), téléphone en Bluetooth, N.I.N.A. par USB (passerelle Alpaca) |
 | `…_ACCESSPOINT_COMPLET_0x0.bin` | le focuser crée son réseau Wi-Fi `AstrOlivier-Focuser` (mot de passe `astrolivier`), page web `http://192.168.4.1`, pilote ASCOM en TCP/IP |
 | `binaires/wifi_maison/` | le focuser rejoint le Wi-Fi de la maison (à configurer, voir [firmware/LISEZMOI_FIRMWARE.txt](firmware/LISEZMOI_FIRMWARE.txt)) |
 

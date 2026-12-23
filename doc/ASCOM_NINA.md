@@ -28,7 +28,7 @@ puis dans **N.I.N.A.** : *Équipement › Focuser* → **AstrOlivier Focuser (US
 Rien à installer (ni ASCOM ni pilote). Le téléphone peut rester connecté en Bluetooth en même temps.
 Logiciels ASCOM classiques : ASCOM Platform 7 propose l'appareil Alpaca dans son *Chooser*.
 
-C'est la solution conseillée avec le firmware **Bluetooth** (Wi-Fi coupé, le 7805 chauffe moins).
+C'est la solution conseillée avec le firmware **Bluetooth** (Wi-Fi coupé, moins de consommation).
 
 ## Autres
 
