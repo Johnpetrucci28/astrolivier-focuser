@@ -6,7 +6,8 @@ Carte **simple face, cuivre dessous**, 94 × 60 mm. Trois façons de la faire, t
 
 Lire `00_LISEZMOI_FRAISAGE.txt`. En résumé :
 - **Programme complet Mach3** : `5_MACH3_isolation_G41_javelot30-0.3_prof0.10.tap`
-  (isolation à la javelot 30° avec compensation G41, évidement sous l'antenne de l'ESP32, perçages T2 à T5).
+  (isolation à la javelot 30° avec compensation G41, évidement sous l'antenne de l'ESP32,
+  languettes entre pistes à côté de l'ESP32, perçages T2).
   Dans Mach3 : *Config › Tool Table*, outil 1, diamètre 0,354. M6 met en pause : changer l'outil, refaire le Z0, *Cycle Start*.
 - Variante sans compensation (et pour NC Viewer) : `5b_MACH3_isolation_SANS-compensation_…tap`.
 - Origine X0 Y0 = coin **bas-gauche vu côté cuivre**, Z0 = surface du cuivre. Martyr sous la plaque.

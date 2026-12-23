@@ -36,9 +36,13 @@ Alimentation conseillée : **8 à 12 V, 2 A**. Le 5 V vient d'un module abaisseu
 GPIO 34 et 35 sont des entrées seules, sans résistance de rappel interne : d'où R2 sur le bouton.
 Le joystick n'est utilisé que sur l'axe X (Y non câblé).
 
-## Connecteurs (pastille carrée = broche 1)
+## Connecteurs
 
-| Repère | Ordre des broches depuis la pastille carrée |
+La carte fraisée a toutes ses pastilles carrées : la broche 1 se repère par sa position
+(vue côté composants, antenne de l'ESP32 en haut) : OLED et TEMP en haut, joystick côté ESP32, moteur en bas.
+**C1 : + vers le bas. D1 : bague vers la droite.**
+
+| Repère | Ordre des broches depuis la broche 1 |
 |---|---|
 | J3 OLED | GND · VCC (3V3) · SCL · SDA |
 | J5 DS18B20 | GND · DQ · 3V3 |

@@ -8,6 +8,7 @@ import sys, os, math, runpy, io, contextlib
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.geometry.polygon import orient
 from shapely import affinity
+from shapely.ops import unary_union
 HERE = os.path.dirname(os.path.abspath(__file__))
 _argv = sys.argv; sys.argv = [sys.argv[0]]
 with contextlib.redirect_stdout(io.StringIO()):
@@ -56,7 +57,7 @@ g = [f'(AstrOlivier Focuser V4 - isolation par contournage G41 - Mach3)',
      f'(Outil T1 : javelot 30 deg pointe 0.3 mm. A {DEPTH:.2f} mm de profondeur la coupe fait {DIA:.3f} mm)',
      f'(=> TABLE D OUTILS MACH3 : T1 Diametre = {DIA:.3f}   (Config > Tool Table))',
      f'(Autre profondeur : diametre = 0.3 + 2 x prof x 0.268 ; demander la regeneration du fichier)',
-     f'(Puis evidement zone antenne WiFi/BT, puis percages T2..T{1 + len(G["tools"])} : changement d outil a Z{ZTC:.0f})',
+     f'(Puis evidement zone antenne WiFi/BT et languettes entre pistes, puis percages T2..T{1 + len(G["tools"])} : changement d outil a Z{ZTC:.0f})',
      '%',
      'G21 G90 G17 G40 G49 G80 G94 G64',
      f'G0 Z{ZTC:.0f}', '(T1 javelot 30 deg pointe 0.3)', 'T1 M6',
@@ -92,18 +93,18 @@ for ring in _rings:
     g += [f'X{f(m[0])} Y{f(m[1])}', f'G40 G1 X{f(lead[0])} Y{f(lead[1])}', f'G0 Z{SAFE:.1f}']
     plen += LineString(seq + [seq[0]]).length
 
-# ---- evidement de la zone antenne WiFi/Bluetooth (sans cuivre) : passes concentriques du centre outil, G40
+# ---- evidement de la zone antenne WiFi/BT (sans cuivre) : passes concentriques du centre outil, G40
 def pocket():
-    zone = affinity.scale(box(56, 6.6, 75.5, 13.2), -1, -1, origin=(W / 2, H / 2))
+    zone = affinity.scale(unary_union(G['ZONES']), -1, -1, origin=(W / 2, H / 2))
     reg = zone.difference(cu.buffer(R + 0.01, 32))           # centre outil : jamais a moins de R du cuivre
     step = 0.48 * DIA; rings = []; k = 0
     while True:
         r = reg.buffer(-k * step, 16) if k else reg
         if r.is_empty: break
         for p in getattr(r, 'geoms', [r]):
-            if p.area > 1e-4: rings.append(list(p.exterior.simplify(0.002).coords))
+            if p.area > 1e-4: rings += [list(q.simplify(0.002).coords) for q in [p.exterior] + list(p.interiors)]
         k += 1
-    out = [f'(evidement zone antenne WiFi/BT : {len(rings)} passes, pas {step:.2f} mm, T1, G40)']
+    out = [f'(evidement zone antenne WiFi/BT et languettes entre pistes : {len(rings)} passes, pas {step:.2f} mm, T1, G40)']
     pos = None; total = 0
     for q in rings:
         st = min(range(len(q)), key=lambda i: math.dist(pos, q[i])) if pos else 0
@@ -129,7 +130,30 @@ def drilling():
         nb += len(pts)
     return out, nb
 
+# ---- intervalles etroits entre pistes a cote de l'ESP32 : quelques passes pour enlever la languette restante
+def slivers():
+    sides = affinity.scale(G['SIDES'], -1, -1, origin=(W / 2, H / 2))
+    gaps = cu.buffer(1.0, 16).buffer(-1.0, 16).difference(cu).intersection(sides)   # moins de 2 mm entre deux cuivres
+    reg = gaps.difference(cu.buffer(0.85 * DIA, 16))         # le contournage a deja enleve 0 .. DIA
+    out = []; total = 0; k = 0; pos = (0.0, 0.0); todo = []
+    while True:
+        r = reg.buffer(-k * 0.55 * DIA, 16) if k else reg
+        if r.is_empty: break
+        for p in getattr(r, 'geoms', [r]):
+            if p.geom_type == 'Polygon' and p.area > 0.003:
+                todo += [list(q.simplify(0.01).coords) for q in [p.exterior] + list(p.interiors)]
+        k += 1
+    todo = [q for q in todo if LineString(q).length > 1.0]
+    for q in nn(todo, lambda q: q[0]):
+        out += [f'G0 X{f(q[0][0])} Y{f(q[0][1])}', f'G1 Z{-DEPTH:.3f} F{PLUNGE}']
+        out += [f'G1 X{f(x)} Y{f(y)} F{FEED}' if i == 0 else f'X{f(x)} Y{f(y)}' for i, (x, y) in enumerate(q[1:])]
+        out += [f'G0 Z{SAFE:.1f}']; total += LineString(q).length
+    print(f'intervalles entre pistes : {len(todo)} passes, {total/1000:.2f} m ~ {total/FEED:.1f} min')
+    return [f'(languettes entre pistes a cote de l ESP32 : {len(todo)} passes, T1, G40)'] + out
+
 POCKET, POCKET_REG, POCKET_LEN = pocket()
+POCKET += slivers()
+print(f'evidement antenne : {POCKET_LEN/1000:.2f} m ~ {POCKET_LEN/FEED:.1f} min')
 DRILL, NDRILL = drilling()
 END = [f'G0 Z{SAFE:.1f}', 'M5', 'G0 X0 Y0', 'M30', '%']
 g += POCKET + DRILL + END

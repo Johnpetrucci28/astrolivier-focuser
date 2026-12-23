@@ -19,4 +19,5 @@
 | — | Alimentation 8 à 12 V, 2 A | 1 | 12 V convient |
 | — | Plaque cuivre simple face FR4 1,6 mm, ≥ 110 × 75 mm | 1 | |
 
-Perçages : 1,0 mm (70), 1,2 mm (8), 1,4 mm (4), 3,2 mm (4 trous de fixation).
+Perçages fraisés : **0,6 mm partout** (86 trous, fixations comprises). Agrandir ensuite à la main selon les pattes
+(module MP1584, diode, bornier) et les 4 fixations à 3,2 mm.

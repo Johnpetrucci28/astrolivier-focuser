@@ -48,8 +48,14 @@ pour = board.buffer(-EDGE, join_style=2)
 for n, g in net.items():
     if n != 'GND': pour = pour.difference(g.buffer(CLR, 16))
 for m in mholes: pour = pour.difference(m.buffer(0.8, 32))
-pour = pour.difference(box(56, 6.6, 75.5, 13.2))            # degagement antenne WiFi
+ZONES = [box(56, 6.6, 75.5, 13.2)]                            # sans cuivre, videe : antenne WiFi
+pour = pour.difference(ZONES[0])
+# de part et d'autre de l'ESP32 : on retire seulement les languettes de masse entre les pistes
+SIDES = unary_union([Polygon([(33, 14), (39.75, 11.25), (40.5, 9.5), (42, 9.5), (53, 20.6), (53, 23.25), (53, 38.5), (39.7, 38.5), (38.75, 25.75), (31.5, 18.5)]),
+         Polygon([(78.4, 13), (80.5, 13.25), (87, 19.7), (87, 23.6), (82.5, 31.5), (82.5, 47), (79.6, 47), (79.6, 40), (78.4, 40)])])
 pour = pour.buffer(-0.4).buffer(0.4, 8)                      # pas de cuivre plus fin que 0,8 mm
+CUT = SIDES.difference(pour.buffer(-1.0).buffer(1.0, 8))     # a cote de l'ESP32 : masse de moins de 2 mm retiree
+pour = pour.difference(CUT)
 gnd = net['GND']
 allp = list(getattr(pour, 'geoms', [pour]))
 dead = unary_union([g for g in allp if not g.intersects(gnd) and g.area > 4])   # zones enfermees : cuivre flottant
@@ -138,7 +144,7 @@ for k, off in enumerate((TOOL / 2, TOOL / 2 + 0.75 * TOOL)):
 cut_len = sum(LineString(p).length for p in paths)
 print(f'trajectoires : {len(paths)} boucles, {cut_len/1000:.2f} m')
 
-drills = [(q['x'], q['y'], q['h']) for q in pads] + [(x, y, 2 * L['holeR']) for x, y in L['holes']]
+drills = [(q['x'], q['y'], q['h']) for q in pads] + [(x, y, 0.6) for x, y in L['holes']]     # fixations : avant-trou 0,6 (degagement cuivre pour M3 conserve)
 
 # ------------------------------------------------------------------ ecritures
 MIR = lambda x, y: (W - x, H - y)      # vue cote cuivre, Y vers le haut, origine coin bas-gauche
@@ -217,7 +223,8 @@ svg('APERCU_cote-cuivre.svg', f'<rect x="-2" y="-2" width="{W+4}" height="{H+4}"
     f'<path fill="#e8833a" fill-rule="evenodd" d="{path(copper, mx)}"/>{tp}{dr}')
 svg('APERCU_cuivre_seul_cote-cuivre.svg', f'<rect x="-2" y="-2" width="{W+4}" height="{H+4}" fill="#fff"/><rect width="{W}" height="{H}" fill="none" stroke="#00f" stroke-width=".1"/>'
     f'<path fill="#000" fill-rule="evenodd" d="{path(copper, mx)}"/>{dr}')
-json.dump({'copper': [[list(p.exterior.coords)] + [list(i.coords) for i in p.interiors] for p in polys(cu['GND'])],
+json.dump({'cut': [[list(p.exterior.coords)] + [list(i.coords) for i in p.interiors] for p in polys(unary_union([CUT, copper.buffer(1.0, 16).buffer(-1.0, 16).difference(copper).intersection(SIDES)]).buffer(0.05).difference(ZONES[0]))],
+           'copper': [[list(p.exterior.coords)] + [list(i.coords) for i in p.interiors] for p in polys(cu['GND'])],
            'txt': [[list(p.exterior.coords)] + [list(i.coords) for i in p.interiors] for p in polys(TXT)],
            'pour': [[list(p.exterior.coords)] + [list(i.coords) for i in p.interiors] for p in polys(pour)]},
           open(os.path.join(HERE, 'v4_geom.json'), 'w'))

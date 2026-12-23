@@ -17,7 +17,11 @@ lid={}
 sh=[f"TRACK~1~10~~{X(0)} {Y(0)} {X(L['W'])} {Y(0)} {X(L['W'])} {Y(L['H'])} {X(0)} {Y(L['H'])} {X(0)} {Y(0)}~{gid()}~0"]
 for t in L['tracks']:
     sh.append(f"TRACK~{S(t['w'])}~2~{t['net']}~"+' '.join(f'{X(a)} {Y(b)}' for a,b in t['pts'])+f"~{gid()}~0")
-for x,y in L['holes']: sh.append(f"HOLE~{X(x)}~{Y(y)}~{S(L['holeR'])}~{gid()}~0")
+import math
+for x,y in L['holes']:
+    sh.append(f"HOLE~{X(x)}~{Y(y)}~{S(0.3)}~{gid()}~0")
+    c=' L '.join(f'{X(x+2.4*math.cos(i*math.pi/18))} {Y(y+2.4*math.sin(i*math.pi/18))}' for i in range(36))
+    sh.append(f"SOLIDREGION~2~~M {c} Z~cutout~{gid()}~~~~0")
 for c in L['comps']:
     xs=[q['x'] for q in c['pads']]; ys=[q['y'] for q in c['pads']]; cx=(min(xs)+max(xs))/2; cy=(min(ys)+max(ys))/2
     r0=c['ref']; lid[r0]=gid(); P=pk.get(r0,f"HDR-2.54_1X{len(c['pads'])}")
@@ -43,14 +47,15 @@ def split(p):
 for r in []:
     for g in split(Polygon(r[0],r[1:]).simplify(.01)):
         pass;sh.append('SOLIDREGION~3~~M '+' L '.join(f'{X(x)} {Y(y)}' for x,y in list(g.exterior.coords)[:-1])+f' Z~solid~{gid()}~~~~0')
-for r in json.load(open(HERE+'/v4_geom.json'))['txt']:
+_g=json.load(open(HERE+'/v4_geom.json'))
+for r in _g['txt']+_g['cut']:
     for g in split(Polygon(r[0],r[1:]).simplify(.02)):
         sh.append('SOLIDREGION~2~~M '+' L '.join(f'{X(x)} {Y(y)}' for x,y in list(g.exterior.coords)[:-1])+f' Z~cutout~{gid()}~~~~0')
 ref=json.load(open(r'H:\EasyEDA\projects\Onstep\PCB_Onstep_3.json',encoding='utf8'))
 pcb={'head':{'docType':'3','editorVersion':'6.5.51','newgId':True,'c_para':{},'x':str(OX),'y':str(OY),'hasIdFlag':True,'importFlag':0,'transformList':''},
  'canvas':f'CA~1000~1000~#000000~yes~#FFFFFF~10~1000~1000~line~0.5~mm~3.5433~45~visible~0.5~{OX}~{OY}~1~yes','shape':sh,'layers':ref['layers'],'objects':ref['objects'],
  'BBox':{'x':OX,'y':OY,'width':S(L['W']),'height':S(L['H'])},'preference':{'hideFootprints':'','hideNets':''},
- 'DRCRULE':{'Default':{'trackWidth':S(.9),'clearance':S(.6),'viaHoleDiameter':3.1496,'viaHoleD':1.1811},'isRealtime':True,'isDrcOnRoutingOrPlaceVia':False,'checkObjectToCopperarea':True,'showDRCRangeLine':True},'netColors':{}}
+ 'DRCRULE':{'Default':{'trackWidth':S(.9),'clearance':S(.45),'viaHoleDiameter':3.1496,'viaHoleD':1.1811},'isRealtime':True,'isDrcOnRoutingOrPlaceVia':False,'checkObjectToCopperarea':True,'showDRCRangeLine':True},'netColors':{}}
 os.makedirs(HERE+'/../EasyEDA',exist_ok=True)
 json.dump(pcb,open(HERE+'/../EasyEDA/PCB_MyFocuser_ESP32_V4.json','w',encoding='utf8'))
 # ---------- SCHEMA
