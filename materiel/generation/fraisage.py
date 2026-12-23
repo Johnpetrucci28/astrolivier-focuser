@@ -55,7 +55,13 @@ SIDES = unary_union([Polygon([(33, 14), (39.75, 11.25), (40.5, 9.5), (42, 9.5), 
          Polygon([(78.4, 13), (80.5, 13.25), (87, 19.7), (87, 23.6), (82.5, 31.5), (82.5, 47), (79.6, 47), (79.6, 40), (78.4, 40)])])
 pour = pour.buffer(-0.4).buffer(0.4, 8)                      # pas de cuivre plus fin que 0,8 mm
 CUT = SIDES.difference(pour.buffer(-1.0).buffer(1.0, 8))     # a cote de l'ESP32 : masse de moins de 2 mm retiree
+PLEIN = pour
 pour = pour.difference(CUT)
+# retouches faites a la main dans EasyEDA (cuivre remis / zones videes en plus)
+_r = json.load(open(os.path.join(HERE, 'retouches.json')))
+_g = lambda k: unary_union([Polygon(q[0], q[1:]).buffer(0) for q in _r[k]])
+REMIS = _g('cuivre_remis')
+pour = unary_union([pour, PLEIN.intersection(REMIS)]).difference(_g('vide_ajoute'))
 gnd = net['GND']
 allp = list(getattr(pour, 'geoms', [pour]))
 dead = unary_union([g for g in allp if not g.intersects(gnd) and g.area > 4])   # zones enfermees : cuivre flottant

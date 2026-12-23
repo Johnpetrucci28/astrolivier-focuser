@@ -41,7 +41,7 @@ D) G-code MACH3, programme COMPLET en un seul fichier (isolation + evidements + 
          >>> Dans Mach3 : Config > Tool Table, outil 1, Diametre = 0.354 <<<
          Chaque contour : amorce perpendiculaire (plus longue que le rayon), G41 sur un G1, tour complet,
          G40 sur la sortie. Les creux plus etroits que l'outil sont supprimes d'avance : pas d'erreur de gouge.
-         188 contours, 3,32 m, environ 9 min.
+         187 contours, 3,35 m, environ 10 min.
       2. Toujours avec T1, en G40 : evidement de la zone sans cuivre sous l'antenne WiFi/Bluetooth
          (17 passes, environ 2 min), puis enlevement des languettes entre pistes a cote de l'ESP32
          (39 passes, 0,7 m, environ 2 min).

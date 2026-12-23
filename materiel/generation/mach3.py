@@ -133,7 +133,7 @@ def drilling():
 # ---- intervalles etroits entre pistes a cote de l'ESP32 : quelques passes pour enlever la languette restante
 def slivers():
     sides = affinity.scale(G['SIDES'], -1, -1, origin=(W / 2, H / 2))
-    gaps = cu.buffer(1.0, 16).buffer(-1.0, 16).difference(cu).intersection(sides)   # moins de 2 mm entre deux cuivres
+    gaps = cu.buffer(1.0, 16).buffer(-1.0, 16).difference(cu).intersection(sides).difference(affinity.scale(G['REMIS'], -1, -1, origin=(W / 2, H / 2)))   # moins de 2 mm entre deux cuivres
     reg = gaps.difference(cu.buffer(0.85 * DIA, 16))         # le contournage a deja enleve 0 .. DIA
     out = []; total = 0; k = 0; pos = (0.0, 0.0); todo = []
     while True:
