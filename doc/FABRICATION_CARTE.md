@@ -5,11 +5,11 @@ Carte **simple face, cuivre dessous**, 94 × 60 mm. Trois façons de la faire, t
 ## 1. Fraisage CNC (Charly Robot / Mach3) — [`materiel/fraisage_charlyrobot/`](../materiel/fraisage_charlyrobot)
 
 Lire `00_LISEZMOI_FRAISAGE.txt`. En résumé :
-- **Programme complet Mach3** : `5_MACH3_isolation_G41_javelot30-0.3_prof0.10.tap`
-  (isolation à la javelot 30° avec compensation G41, évidement sous l'antenne de l'ESP32,
-  languettes entre pistes à côté de l'ESP32, perçages T2).
-  Dans Mach3 : *Config › Tool Table*, outil 1, diamètre 0,354. M6 met en pause : changer l'outil, refaire le Z0, *Cycle Start*.
-- Variante sans compensation (et pour NC Viewer) : `5b_MACH3_isolation_SANS-compensation_…tap`.
+- **Programme complet Mach3, 3 outils** : `5_MACH3_AstrOlivier_V4_3outils.tap`
+  (T1 javelot 20° pointe 0,2 : isolation puis tout le cuivre à enlever du dessin EasyEDA ; T2 foret 0,6 ;
+  T3 javelot 30° : contour en passes de 0,3 mm avec 4 ponts). Rien à régler dans la table d'outils.
+  À chaque outil, la machine monte à Z20 au milieu de la carte et s'arrête (**M0**) : monter l'outil sur une cale
+  de 20 mm, la retirer, puis *Cycle Start* (la broche repart).
 - Origine X0 Y0 = coin **bas-gauche vu côté cuivre**, Z0 = surface du cuivre. Martyr sous la plaque.
 - Pour un logiciel de FAO (CopperCAM, FlatCAM…) : les Gerber de [`materiel/gerber/`](../materiel/gerber).
 

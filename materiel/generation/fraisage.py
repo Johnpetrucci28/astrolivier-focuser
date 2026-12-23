@@ -47,7 +47,7 @@ mholes = [Point(x, y).buffer(L['holeR'], 32) for x, y in L['holes']]
 pour = board.buffer(-EDGE, join_style=2)
 for n, g in net.items():
     if n != 'GND': pour = pour.difference(g.buffer(CLR, 16))
-for m in mholes: pour = pour.difference(m.buffer(0.8, 32))
+# fixations : pas de rond degage autour, simple percage (demande)
 ZONES = [box(56, 6.6, 75.5, 13.2)]                            # sans cuivre, videe : antenne WiFi
 pour = pour.difference(ZONES[0])
 # de part et d'autre de l'ESP32 : on retire seulement les languettes de masse entre les pistes

@@ -34,31 +34,21 @@ B) Trajectoires toutes faites, deja en MIROIR (vue cote cuivre, origine coin bas
    4_CHARLY_contour-carte_..._MIROIR.plt HPGL : contour (a decaler du rayon de la fraise, a l'exterieur)
    Ne PAS re-miroiter ces fichiers B. Pour une autre largeur de coupe, demander : c'est regenere en 1 min.
 
-D) G-code MACH3, programme COMPLET en un seul fichier (isolation + evidements + percages) :
-   5_MACH3_isolation_G41_javelot30-0.3_prof0.10.tap
-      1. T1 javelot 30 deg pointe 0,3, profondeur 0,10 mm (coupe 0,354 mm), S18000.
-         Isolation : programme le BORD DU CUIVRE avec compensation G41 D1 (outil a gauche = hors cuivre).
-         >>> Dans Mach3 : Config > Tool Table, outil 1, Diametre = 0.354 <<<
-         Chaque contour : amorce perpendiculaire (plus longue que le rayon), G41 sur un G1, tour complet,
-         G40 sur la sortie. Les creux plus etroits que l'outil sont supprimes d'avance : pas d'erreur de gouge.
-         187 contours, 3,35 m, environ 10 min.
-      2. Toujours avec T1, en G40 : evidement de la zone sans cuivre sous l'antenne WiFi/Bluetooth
-         (17 passes, environ 2 min), puis enlevement des languettes entre pistes a cote de l'ESP32
-         (39 passes, 0,7 m, environ 2 min).
-      3. Percages : remontee a Z20, M5, Tn M6, S12000 M3, redescente a Z2, puis chaque trou (Z2 -> Z-1,8 a F150 -> Z2) :
-         T2 = 0,6 mm (86 trous, fixations comprises)
-         Prevoir un martyr sous la plaque (Z-1,8 traverse les 1,6 mm de FR4).
-      Avances : F350 en travail, F150 en plongee Z. Z20 UNIQUEMENT pour les changements d'outil (T1 et T2) ;
-      tous les autres deplacements rapides se font a Z2, fin de programme comprise.
-      Apres chaque T.. M6, refaire le Z0 du nouvel outil sur le cuivre si la machine n'a pas de palpeur
-      d'outil (les forets ne sortent jamais a la meme longueur).
-   5b_MACH3_isolation_SANS-compensation_centre-outil_prof0.10.tap
-      Meme programme complet, isolation en trajectoire du centre de l'outil deja decalee (G40) : a utiliser
-      si la compensation de Mach3 rale. C'est aussi celui a ouvrir dans NC Viewer (qui ignore G41).
-   Origine X0 Y0 = coin BAS-GAUCHE de la carte vue cote cuivre, Z0 = surface du cuivre (palper).
-   Simulation faite sur les fichiers : aucune piste ni pastille entamee (isolation et evidement) ; seul
-   l'interieur de quelques lettres du plan de masse est legerement mange (0,2 mm2 en tout).
-   Autre profondeur ou autre fraise : demander, le fichier est regenere (diametre = 0,3 + 2 x prof x 0,268).
+D) G-code MACH3, UN SEUL programme, 3 outils : 5_MACH3_AstrOlivier_V4_3outils.tap
+   Trajectoires du CENTRE de l'outil (G40) : rien a regler dans la table d'outils.
+   Origine X0 Y0 = coin BAS-GAUCHE de la carte vue cote cuivre, Z0 = surface du cuivre.
+   A chaque outil (T1 compris) : montee a Z20, au milieu de la carte (X47 Y30), M5, Tn, puis M0 (arret).
+   Monter l'outil en le posant sur la cale de 20 mm, retirer la cale, puis DEPART CYCLE :
+   M3, 3 s de lancement, et l'usinage reprend.
+      T1 javelot 20 deg pointe 0,2, profondeur 0,10 (coupe 0,235 mm) : isolation, puis passes qui enlevent
+         TOUT le noir du dessin EasyEDA (lettres et logo compris). Environ 25 min.
+         La geometrie vient du circuit EasyEDA enregistre (EasyEDA/PCB_MyFocuser_ESP32_V4.json).
+      T2 foret 0,6 : 86 trous, Z-1,8.
+      T3 javelot 30 deg : contour en 6 passes de 0,3 jusqu'a Z-1,8 (~5 min), 4 ponts de 5 mm (0,6 mm d'epaisseur
+         laissee) a couper au cutter. Calcule pour une pointe de 0,3 mm : carte de 94 x 60 cote composants,
+         bord en biseau (environ 93 x 59 cote cuivre).
+   La plaque doit depasser d'au moins 2 mm tout autour, brides en dehors. Martyr dessous.
+   Avances : F400 en XY, F200 en Z.
 
 C) Controles : APERCU_cote-cuivre.svg (cuivre + trajectoires en rouge), APERCU_cuivre_seul_cote-cuivre.svg
 
@@ -71,9 +61,9 @@ LARGEUR DE COUPE D'UNE JAVELOT : largeur = pointe + 2 x profondeur x tan(angle /
 
 ORDRE CONSEILLE
 1. Plaque cuivre vers le HAUT, bridee, origine prise au coin bas-gauche de la carte (vue cote cuivre).
-2. Gravure isolation (javelot).
-3. Percages au foret (meme origine) : 0,6 pour tout ; fixations a agrandir ensuite a 3,2 a la main.
-4. Detourage : fraise 1 a 2 mm, en plusieurs passes, en laissant 2 ou 3 petits ponts.
+2. Lancer le programme Mach3 : isolation, percages, contour.
+3. Couper les 4 ponts.
+4. Agrandir a la main les fixations (3,2) et les trous des pattes trop grosses pour 0,6.
 5. Ebavurer au papier fin, controler au multimetre qu'aucune piste ne touche le plan.
 6. Strap ST1 (fil nu) : il relie les deux moities du plan de masse, ne pas l'oublier.
 
