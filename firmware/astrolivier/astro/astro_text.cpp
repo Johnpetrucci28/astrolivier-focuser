@@ -48,6 +48,10 @@ static void exec(char* c) {
     case 'P': reply(astro_sync(v)); break;
     case '?': send_state(); break;
     case 'J': {   // diagnostic joystick
+#if !ASTRO_JOYSTICK
+      out("Joystick desactive dans ce firmware\n");
+      break;
+#endif
       int jv, jz, jc;
       char b[96];
       astro_joyinfo(&jv, &jz, &jc);

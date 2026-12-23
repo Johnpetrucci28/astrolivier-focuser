@@ -18,7 +18,9 @@ Usage personnel uniquement, ne pas revendre ni rediffuser sans les sources.
 - Reseau Wi-Fi : AstrOlivier-Focuser     mot de passe : astrolivier
 - Pages de reglage (Management Server) : http://192.168.4.1:6060   (identifiant admin / admin)
 - Logiciels (ASCOM myFP2ESP32, INDI, NINA via ASCOM) : TCP/IP 192.168.4.1 port 2020
-- Actifs par defaut : ecran OLED, sonde DS18B20, joystick KY-023 (mode "Joystick 2").
+- Actifs par defaut : ecran OLED, sonde DS18B20.
+- JOYSTICK DESACTIVE (parasites sur les entrees 34 et 35, qui ne sont plus lues). Pour le remettre :
+  astrolivier\astro\astro_core.h, ASTRO_JOYSTICK a 1, puis construire.ps1 et reflasher. Alors :
   JOYSTICK CONTINU : tant qu'il est pousse a gauche / a droite, le moteur rentre / sort ; relache = arret.
   APPUI (clic) = vitesse suivante : LENT 3 tr/min -> MOYEN 20 tr/min -> RAPIDE 200 tr/min (MOYEN au
   demarrage). La vitesse choisie s'affiche sur l'OLED au repos. Filtre : il faut 4 lectures de suite

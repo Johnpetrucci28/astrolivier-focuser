@@ -46,6 +46,8 @@ définition de la position, mode nuit rouge, STOP toujours visible.
 
 ### Sur le boîtier
 
+- **Joystick : désactivé dans les images fournies** (`ASTRO_JOYSTICK 0` dans `firmware/astrolivier/astro/astro_core.h` ;
+  mettre 1 et recompiler avec `firmware/construire.ps1` pour l'utiliser). Une fois activé :
 - **Joystick** poussé = le moteur tourne tant qu'on le tient ; **clic** = vitesse suivante
   (LENT 3 → MOYEN 20 → RAPIDE 200 tr/min). Ne pas toucher le joystick à la mise sous tension (calibrage du centre).
 - **Écran** : état, barre de progression, position, cible ou course max, vitesse du joystick, température, état Bluetooth.

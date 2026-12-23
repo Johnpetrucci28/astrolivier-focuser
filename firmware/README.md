@@ -39,6 +39,8 @@ applique `astrolivier\patch_astrolivier.py` pour chaque variante (**AP**, **STA*
 
 - `myFP2E32Dev_323_02/` reste **identique à l'original** ; le patch s'applique sur une copie.
 - Carte 44 (ESP32 30 broches) avec pilote A4988 : micro-pas corrigés, broches MS1-MS3 en sortie.
+- **Joystick désactivé par défaut** (`#define ASTRO_JOYSTICK 0` dans `astrolivier/astro/astro_core.h`, 1 = actif) : les entrées 34 et 35
+  ne sont plus lues, leurs parasites ne peuvent plus lancer de mouvement.
 - Joystick KY-023 continu (clic = vitesse 3 / 20 / 200 tr/min), détection du joystick absent, calibrage du centre,
   filtre anti-parasites.
 - Écran OLED AstrOlivier (une seule page lisible).

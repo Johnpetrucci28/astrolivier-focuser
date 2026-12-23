@@ -133,6 +133,8 @@ static void draw_info(SSD1306AsciiWire* d) {
   d->clearToEOL();
   if (moving_now()) {
     snprintf(buf, sizeof(buf), "1/%d", ControllerData->get_brdstepmode());
+  } else if (!ASTRO_JOYSTICK) {   // joystick desactive : micro-pas seul
+    snprintf(buf, sizeof(buf), "1/%d", ControllerData->get_brdstepmode());
   } else {   // au repos : vitesse du joystick (clic pour changer)
     snprintf(buf, sizeof(buf), "%s 1/%d", astro_joyspeed_name(), ControllerData->get_brdstepmode());
   }

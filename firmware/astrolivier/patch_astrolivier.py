@@ -112,6 +112,7 @@ sub(ino, '  driverboard->start(ftargetPosition);\n',
     '  // AstrOlivier : joystick 2 charge seulement s\'il est present (VRx au repos ~ milieu de course).\n'
     '  // Sans joystick, l\'entree 34 flotte pres de 0 et le focuser rentrait sans arret.\n'
     '  // La configuration enregistree n\'est pas modifiee : il suffit de brancher le joystick et redemarrer.\n'
+    '#if ASTRO_JOYSTICK   // voir astro_core.h (0 = entrees 34 et 35 jamais lues)\n'
     '  if (ControllerData->get_joystick2_enable() == STATE_ENABLED) {\n'
     '    pinMode(ControllerData->get_brdpb1pin(), INPUT);\n'
     '    long jv = 0; int jmin = 4095, jmax = 0;\n'
@@ -137,7 +138,8 @@ sub(ino, '  driverboard->start(ftargetPosition);\n',
     '    }\n'
     '  }'
     ' else if (ControllerData->get_joystick1_enable() == STATE_ENABLED) {\n    driverboard->set_joystick1(STATE_ENABLED);\n  }'
-    ' else if (ControllerData->get_pushbutton_enable() == STATE_ENABLED) {\n    driverboard->set_pushbuttons(STATE_ENABLED);\n  }\n')
+    ' else if (ControllerData->get_pushbutton_enable() == STATE_ENABLED) {\n    driverboard->set_pushbuttons(STATE_ENABLED);\n  }\n'
+    '#endif\n')
 # ---------------- modules AstrOlivier : ecran, commandes communes, joystick continu, USB, page Wi-Fi / Bluetooth
 import shutil
 ASTRO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'astro')
@@ -147,7 +149,7 @@ for f in files:
     shutil.copy(os.path.join(ASTRO, f), os.path.join(D, f))
 radio_start = 'astro_ble_start();' if MODE == 'BT' else 'astro_ctl_start();'
 radio_loop = 'astro_ble_loop();' if MODE == 'BT' else 'astro_ctl_loop();'
-sub(ino, 'void setup() {', 'void astro_ctl_start(void);  // AstrOlivier\nvoid astro_ctl_loop(void);\n'
+sub(ino, 'void setup() {', '#include "astro_core.h"\nvoid astro_ctl_start(void);  // AstrOlivier\nvoid astro_ctl_loop(void);\n'
     'void astro_ble_start(void);\nvoid astro_ble_loop(void);\nvoid astro_core_loop(void);\nvoid astro_serial_loop(void);\n\nvoid setup() {')
 sub(ino, '  //-------------------------------------------------\n  // TASK TIMER START\n',
     f'  // AstrOlivier : pilotage telephone\n  {radio_start}\n\n'
@@ -177,6 +179,11 @@ sub('driver_board.cpp', '    joyval = analogRead(ControllerData->get_brdpb1pin()
     '      _joystick2_swstate = STATE_DISABLED;\n'
     '      astro_joystick(joyval, j2zero_cal, clk);\n'
     '      return;\n    }\n    //drvbrd_print("j2 ");')
+
+# ASTRO_JOYSTICK = 0 : refuser aussi l'activation depuis les pages de reglage ou les commandes :xx#
+for f in ('set_joystick1', 'set_joystick2', 'set_pushbuttons'):
+    sub('driver_board.cpp', f'bool DRIVER_BOARD::{f}(bool state) {{\n',
+        f'bool DRIVER_BOARD::{f}(bool state) {{\n#if !ASTRO_JOYSTICK\n  if (state) return STATE_DISABLED;  // AstrOlivier : entrees coupees\n#endif\n')
 
 # USB : protocole myFocuserPro2 ":xx#" traite par le code du serveur TCP (client 99)
 sub('tcpip_server.h', '  void cachepresets(void);\n\nprivate:', '  void cachepresets(void);\n  void process_serial(const String &);  // AstrOlivier : USB\nprivate:')

@@ -1,5 +1,14 @@
 // AstrOlivier : commandes communes du focuser (voir astro_core.cpp)
 #pragma once
+
+// -------------------------------------------------------
+// JOYSTICK : 0 = desactive, 1 = actif
+// Desactive le 23/12/2026 : fuites / parasites sur les entrees GPIO34 et GPIO35, pris pour des commandes.
+// A 0, ces deux entrees ne sont plus jamais lues (joystick, bouton, boutons poussoirs).
+// Pour le remettre : passer a 1, recompiler (construire.ps1) et reflasher. Rien d'autre a changer.
+// -------------------------------------------------------
+#define ASTRO_JOYSTICK 0
+
 extern const char* ASTRO_BUSY;
 bool astro_moving(void);
 const char* astro_halt(void);
