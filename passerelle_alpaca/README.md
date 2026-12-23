@@ -5,7 +5,17 @@ N.I.N.A. (et tout logiciel ASCOM 7 / Alpaca) le trouve tout seul : **aucun pilot
 Marche avec toutes les versions du firmware, y compris la version **Bluetooth** (Wi-Fi coupé),
 et le téléphone peut rester connecté en Bluetooth en même temps.
 
-## Utilisation
+## Installation conseillée : en arrière-plan, sans fenêtre
+
+1. Brancher le focuser en USB et double-cliquer **`installer.bat`** (une seule fois, sans droits administrateur).
+2. Dans **N.I.N.A.** : *Équipement › Focuser* → **AstrOlivier Focuser (USB)** → *Connecter*. C'est tout.
+
+La passerelle démarre avec la session Windows et reste invisible. Elle ne prend le port USB que lorsque N.I.N.A. se connecte,
+et le libère à la déconnexion, ou environ une minute après la fermeture de N.I.N.A. Si le numéro de port COM change, elle retrouve
+le focuser toute seule (elle n'interroge que les convertisseurs CH340 / CP210x libres).
+Pour l'enlever : `installer.bat -Desinstaller`.
+
+## Utilisation manuelle, avec une fenêtre
 
 1. Brancher le focuser en USB.
 2. Double-cliquer **`passerelle_alpaca.bat`** et laisser la fenêtre ouverte pendant la séance.

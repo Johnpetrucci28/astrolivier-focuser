@@ -10,7 +10,9 @@
 # Aucune dependance : Windows PowerShell 5.1 et .NET Framework, presents sur tout Windows 10/11.
 # (c) 2026 Olivier (AstrOlivier) - licence MIT
 # -------------------------------------------------------------------------------------------
-param([string]$Port = '', [int]$HttpPort = 32323)
+#   -Service : mode invisible (voir installer.bat) : le port USB n'est pris que lorsque N.I.N.A. se connecte,
+#              et il est rendu a la deconnexion ou quand N.I.N.A. est ferme.
+param([string]$Port = '', [int]$HttpPort = 32323, [switch]$Service)
 $ErrorActionPreference = 'Stop'
 
 Add-Type -TypeDefinition @'
@@ -78,6 +80,71 @@ public class AstroFocuser {
             try { if (sp != null) sp.Close(); } catch { }
             sp = null;
         }
+    }
+
+    // ---------------- mode service : port ouvert a la connexion, libere a la deconnexion ----------------
+    public bool Service = false;
+    public string PortFile = "";
+    long lastReq = DateTime.UtcNow.Ticks;
+    readonly object cx = new object();
+
+    // ports des convertisseurs USB-serie des cartes ESP32 (CH340, CP210x) : on n'interroge jamais les autres appareils
+    static List<string> Candidats() {
+        List<string> l = new List<string>();
+        List<string> presents = new List<string>(SerialPort.GetPortNames());
+        foreach (string id in new string[] { "VID_1A86&PID_7523", "VID_10C4&PID_EA60" }) {
+            using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey("SYSTEM\\CurrentControlSet\\Enum\\USB\\" + id)) {
+                if (k == null) continue;
+                foreach (string inst in k.GetSubKeyNames()) {
+                    try {
+                        using (Microsoft.Win32.RegistryKey d = k.OpenSubKey(inst + "\\Device Parameters")) {
+                            string n = d == null ? null : d.GetValue("PortName") as string;
+                            if (n != null && presents.Contains(n) && !l.Contains(n)) l.Add(n);
+                        }
+                    } catch { }
+                }
+            }
+        }
+        return l;
+    }
+
+    bool Essai(string p, int fois) {
+        try {
+            Open(p);
+            for (int i = 0; i < fois; i++) if (QueryOnce("?") != null) return true;   // la carte peut etre en train de demarrer
+        } catch { }
+        Fermer();
+        return false;
+    }
+
+    void Fermer() { lock (io) { try { if (sp != null) sp.Close(); } catch { } sp = null; } }
+
+    public void Connecter() {
+        lock (cx) {
+            if (Connected) return;
+            string habituel = PortName;
+            bool ok = habituel.Length > 0 && Essai(habituel, 3);
+            if (!ok) foreach (string p in Candidats()) { if (p != habituel && Essai(p, 1)) { ok = true; break; } }
+            if (!ok) { PortName = habituel; Log("focuser introuvable (USB debranche, ou port pris par un autre logiciel)"); throw new Exception("focuser introuvable : verifier l'USB et l'alimentation"); }
+            if (PortFile.Length > 0) try { File.WriteAllText(PortFile, PortName); } catch { }
+            Connected = true;
+            Log("N.I.N.A. connecte, " + PortName + ", position " + Pos);
+        }
+    }
+
+    public void Deconnecter(string raison) {
+        lock (cx) {
+            if (!Connected) return;
+            Connected = false;
+            if (Service) Fermer();
+            Log(raison);
+        }
+    }
+
+    // appele chaque seconde : N.I.N.A. interroge toutes les 2 s ; sans nouvelles depuis 60 s, il est ferme
+    public void Veille() {
+        if (Service && Connected && (DateTime.UtcNow.Ticks - Interlocked.Read(ref lastReq)) > 60 * TimeSpan.TicksPerSecond)
+            Deconnecter("N.I.N.A. ferme : port " + PortName + " libere");
     }
 
     // commande avec reprise : si la liaison USB a saute, on rouvre le port et on recommence
@@ -268,7 +335,7 @@ public class AstroFocuser {
         // ---- gestion Alpaca
         if (p == "/management/apiversions") { resp = Reply(a, "[1]", 0, ""); return; }
         if (p == "/management/v1/description") {
-            resp = Reply(a, "{\"ServerName\":\"AstrOlivier Focuser - passerelle USB\",\"Manufacturer\":\"AstrOlivier\",\"ManufacturerVersion\":\"1.1\",\"Location\":\"USB " + PortName + "\"}", 0, "");
+            resp = Reply(a, "{\"ServerName\":\"AstrOlivier Focuser - passerelle USB\",\"Manufacturer\":\"AstrOlivier\",\"ManufacturerVersion\":\"1.2\",\"Location\":\"USB " + PortName + "\"}", 0, "");
             return;
         }
         if (p == "/management/v1/configureddevices") {
@@ -286,6 +353,7 @@ public class AstroFocuser {
         const string pre = "/api/v1/focuser/0/";
         if (!p.StartsWith(pre)) { status = 404; ctype = "text/plain"; resp = "inconnu : " + p; return; }
         string op = p.Substring(pre.Length);
+        Interlocked.Exchange(ref lastReq, DateTime.UtcNow.Ticks);
         try {
             switch (op) {
                 // ---- commun
@@ -294,17 +362,16 @@ public class AstroFocuser {
                         string v;
                         if (!a.TryGetValue("Connected", out v)) { status = 400; ctype = "text/plain"; resp = "Connected manquant"; return; }
                         bool on = v.Equals("true", StringComparison.OrdinalIgnoreCase);
-                        if (on && !Connected) { Open(PortName); if (Query("?") == null) throw new Exception("le focuser ne repond pas sur " + PortName); Connected = true; Log("N.I.N.A. connecte"); }
-                        else if (!on && Connected) { Connected = false; Log("N.I.N.A. deconnecte"); }
+                        if (on) Connecter(); else Deconnecter("N.I.N.A. deconnecte");
                         resp = Reply(a, null, 0, ""); return;
                     }
                     resp = Reply(a, JB(Connected), 0, ""); return;
                 case "connecting": resp = Reply(a, "false", 0, ""); return;
-                case "connect": if (!Connected) { Open(PortName); Refresh(); Connected = true; } resp = Reply(a, null, 0, ""); return;
-                case "disconnect": Connected = false; resp = Reply(a, null, 0, ""); return;
+                case "connect": Connecter(); resp = Reply(a, null, 0, ""); return;
+                case "disconnect": Deconnecter("N.I.N.A. deconnecte"); resp = Reply(a, null, 0, ""); return;
                 case "description": resp = Reply(a, J("Focuser AstrOlivier (ESP32 + A4988) par USB"), 0, ""); return;
                 case "driverinfo": resp = Reply(a, J("Passerelle Alpaca USB AstrOlivier, protocole texte du firmware"), 0, ""); return;
-                case "driverversion": resp = Reply(a, J("1.1"), 0, ""); return;
+                case "driverversion": resp = Reply(a, J("1.2"), 0, ""); return;
                 case "interfaceversion": resp = Reply(a, "3", 0, ""); return;
                 case "name": resp = Reply(a, J("AstrOlivier Focuser (USB)"), 0, ""); return;
                 case "supportedactions": resp = Reply(a, "[]", 0, ""); return;
@@ -352,6 +419,42 @@ public static class AstroFenetre {
 }
 '@
 
+$dossier = Join-Path $env:LOCALAPPDATA 'AstrOlivier'
+New-Item -ItemType Directory -Force $dossier | Out-Null
+$journal = Join-Path $dossier 'passerelle_alpaca.log'
+if ((Test-Path $journal) -and (Get-Item $journal).Length -gt 1MB) { Move-Item $journal "$journal.ancien" -Force }
+
+# une seule passerelle a la fois
+$neuf = $false
+$mutex = New-Object System.Threading.Mutex($true, "AstrOlivierPasserelle$HttpPort", [ref]$neuf)
+if (-not $neuf) {
+  if ($Service) { exit 0 }
+  Write-Host 'La passerelle tourne deja en arriere-plan : il suffit de connecter le focuser dans N.I.N.A.' -ForegroundColor Green
+  Read-Host 'Entree pour quitter'; exit 0
+}
+
+$f = New-Object AstroFocuser
+$f.HttpPort = $HttpPort
+$f.LogFile = $journal
+
+if ($Service) {
+  $f.Service = $true
+  $f.PortFile = Join-Path $dossier 'port.txt'
+  if (-not $Port -and (Test-Path $f.PortFile)) { $Port = ([IO.File]::ReadAllText($f.PortFile)).Trim() }
+  $f.PortName = $Port
+  try {
+    $f.Start()
+    $f.Log("demarrage v1.2 en arriere-plan, port habituel : $Port")
+    while ($true) {
+      $m = $null
+      while ($f.Logs.TryDequeue([ref]$m)) { }
+      $f.Veille()
+      Start-Sleep -Seconds 1
+    }
+  } catch { $f.Log("erreur : $_") } finally { $f.Log('arret'); $f.Running = $false; $f.Close() }
+  exit
+}
+
 $Host.UI.RawUI.WindowTitle = 'AstrOlivier Focuser - passerelle Alpaca USB'
 Write-Host 'AstrOlivier Focuser - passerelle Alpaca USB' -ForegroundColor Cyan
 if (-not $Port) {
@@ -359,16 +462,11 @@ if (-not $Port) {
   $Port = [AstroFocuser]::Find()
   if (-not $Port) { Write-Host 'Focuser introuvable : brancher l''USB (et fermer les autres logiciels qui utilisent le port), ou lancer avec -Port COMx.' -ForegroundColor Red; Read-Host 'Entree pour quitter'; exit 1 }
 }
-$f = New-Object AstroFocuser
 $f.PortName = $Port
-$f.HttpPort = $HttpPort
 $f.Open($Port)
 if (-not $f.Query('?')) { Write-Host "Pas de reponse du focuser sur $Port" -ForegroundColor Red; Read-Host 'Entree pour quitter'; exit 1 }
-$dossier = Join-Path $env:LOCALAPPDATA 'AstrOlivier'
-New-Item -ItemType Directory -Force $dossier | Out-Null
-$f.LogFile = Join-Path $dossier 'passerelle_alpaca.log'
 $f.Start()
-$f.Log("demarrage v1.1 sur $Port, position $($f.Pos)")
+$f.Log("demarrage v1.2 sur $Port, position $($f.Pos)")
 [AstroFenetre]::SansCroix()
 Write-Host ("Focuser sur {0} : position {1}, course 0..{2}" -f $Port, $f.Pos, $f.Max) -ForegroundColor Green
 Write-Host ("Serveur Alpaca : http://localhost:{0}   (focuser n. 0, decouverte UDP 32227)" -f $HttpPort)
